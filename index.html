@@ -573,11 +573,12 @@ function use(j, at) {
  buildDays();
  return true;
 }
-async function getJSON(u) {
+async function getJSON(u, meta = {}) { // meta.age: số liệu đã cũ bao nhiêu giây (chỉ có khi chạy với server/)
  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 12000);
  try {
   const r = await fetch(u, {signal: ac.signal, credentials: 'omit', referrerPolicy: 'no-referrer'});
   if (!r.ok) throw Error('http' + r.status);
+  meta.age = +r.headers?.get('age') || 0;
   return await r.json();
  } catch (err) {
   throw Error(/^http/.test(err.message) ? err.message : err.name === 'AbortError' ? 'timeout' : err.name === 'SyntaxError' ? 'bad' : navigator.onLine === false ? 'offline' : 'net');
@@ -597,9 +598,9 @@ async function load() {
  if (have && Date.now() - ca.at < 6e5) { S.busy = false; ui(); draw(); return; } // bản lưu dưới 10 phút: khỏi gọi lại
  S.busy = true; ui(); draw();
  try {
-  const j = await getJSON(FC + '?latitude=' + ll[0] + '&longitude=' + ll[1] + '&hourly=' + HV + '&daily=' + DV + '&timezone=auto&forecast_days=10');
+  const meta = {}, j = await getJSON(FC + '?latitude=' + ll[0] + '&longitude=' + ll[1] + '&hourly=' + HV + '&daily=' + DV + '&timezone=auto&forecast_days=10', meta);
   if (my !== seq) return;
-  const at = Date.now();
+  const at = Date.now() - meta.age * 1000;
   if (!use(j, at)) throw Error('bad');
   store.cache = {key, at, j}; save();
  } catch (err) { if (my !== seq) return; S.err = err.message; }

@@ -40,7 +40,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 60.708 byte (khoảng 59 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 60.884 byte (khoảng 59 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
@@ -49,6 +49,29 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 - Bảng màu bám theo giờ mọc và giờ lặn thật của ngày đó, nên mùa đông ở London trời tối sớm.
 - Hàm `render(buf, W, H, sc)` là hàm thuần: cùng giờ, thời tiết, kích thước, hạt giống và số khung thì ra y hệt từng điểm ảnh. Mỗi thành phố có một hạt giống riêng nên dáng đảo khác nhau đôi chút.
 - Hoạt ảnh khoảng 15 khung/giây, dừng khi tab ẩn. Nếu máy bật "giảm chuyển động" thì tranh đứng yên, vẫn đổi khi kéo.
+
+## Back end (không bắt buộc)
+
+Bản trên GitHub Pages không cần máy chủ: trang gọi thẳng Open-Meteo. Thư mục `server/` là một API nhỏ đứng giữa, viết bằng Node, không thư viện ngoài.
+
+```
+npm start      # rồi mở http://127.0.0.1:8461/
+npm test       # thử API, không gọi mạng thật
+```
+
+Máy chủ phát chính file `index.html` này, chỉ đổi địa chỉ gọi dữ liệu sang `/api`. Cần Node 20 trở lên. Đổi cổng: `PORT=9000 npm start`.
+
+| Địa chỉ | Tham số | Lưu tạm |
+|---|---|---|
+| `GET /api/forecast` | `latitude`, `longitude` | 10 phút |
+| `GET /api/geocode` | `name` (2-80 ký tự), `language` (`vi`, `en`) | 24 giờ |
+| `GET /api/health` | | |
+
+- Tham số khác bị bỏ qua; máy chủ tự ghép phần còn lại, nên không ai mượn nó để gọi thứ khác.
+- Toạ độ làm tròn hai số lẻ, các vị trí sát nhau dùng chung bản lưu. Nhiều người hỏi cùng lúc chỉ tốn một lượt gọi Open-Meteo.
+- Đầu trả lời `x-cache`: `HIT`, `MISS`, hoặc `STALE` khi Open-Meteo hỏng và máy chủ đưa bản cũ (tối đa khoảng 6 giờ). `age` là số giây đã cũ; trang dùng nó để ghi đúng giờ cập nhật.
+- Lỗi: 400 đầu vào sai, 429 quá 60 lượt mỗi phút, 502 Open-Meteo hỏng, 504 Open-Meteo quá 8 giây.
+- Bản lưu nằm trong bộ nhớ, tắt máy chủ là mất. Mặc định chỉ nghe trên máy này. Muốn đưa lên mạng thì cần thêm HTTPS, và nếu đứng sau proxy thì phần giới hạn lượt gọi phải đọc địa chỉ thật từ proxy.
 
 ## Kiểm thử
 
