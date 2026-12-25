@@ -207,6 +207,20 @@ function geom(W, H, seed, lm) {
   for (let x = 0; x < W; x++) h[x] = Math.round(h[x] > 2.5 ? h[x] + (rnd(x >> 1, seed + id) - .5) * 2 + (rnd(x >> 3, seed + id + 50) - .5) * 2 : h[x]);
   return {h, base: y0 + Math.round(wb * base)};
  };
+ // lớp cảnh của thành phố: nhà, cây, đồi, cát, núi Phú Sĩ
+ const town = (id, [kind, ht, segs = [[-.02, 1.02]]], base) => {
+  const h = new Float32Array(W), b = new Int16Array(W), top = ht * hU, R = k => rnd(k, seed + id * 17 + 200);
+  const dome = (cx, hw, hh) => { for (let x = Math.max(0, Math.ceil(cx - hw)); x < Math.min(W, cx + hw); x++) { const d = (x - cx) / hw, v = hh * Math.sqrt(1 - d * d); if (v > h[x]) { h[x] = v; b[x] = cx; } } };
+  segs.forEach(([u0, u1], si) => {
+   const x0 = u0 * W, x1 = u1 * W; let x = x0, k = si * 400;
+   if (kind === 'city') while (x < x1) { const w = (id < 2 ? 4 : 7) + R(k) * (id < 2 ? 7 : 10) | 0, v = R(k + 1), hh = top * (.35 + .65 * v * v); for (let i = 0; i < w - (R(k + 2) < .2 ? 1 : 0); i++) { const X = Math.round(x + i); if (X >= 0 && X < W && X < x1) { h[X] = hh; b[X] = Math.round(x) + 1; } } x += w; k += 3; }
+   else if (kind === 'trees') while (x < x1) { const w = (3 + R(k) * 5) * (.6 + id * .25); dome(x + w * .5, w, Math.min(top, top * (.5 + .5 * R(k + 1)))); x += w * .9; k += 2; }
+   else if (kind === 'fuji') { const cx = W * (W < H ? .3 : .33), hw = hU * .95; for (let X = 0; X < W; X++) { const d = Math.abs(X - cx) / hw; if (d < 1) h[X] = Math.min(top * .93, top * Math.pow(1 - d, 1.55) * 1.06); } }
+   else for (let i = 0, n = Math.max(2, Math.round((x1 - x0) / (W * .3))); i <= n; i++) dome(lerp(x0, x1, i / n), W * (.13 + .1 * R(k + i)), top * (.45 + .55 * R(k + i + 20)));
+  });
+  for (let x = 0; x < W; x++) h[x] = Math.round(h[x]);
+  return {h, b, kind, base: y0 + Math.round(wb * base)};
+ };
  // đảo xa rải ngẫu nhiên, chừa hai khe cho mặt trời mọc và lặn
  const scatter = (id, n, w0, w1, h0, h1, skip) => {
   const L = [];
@@ -216,10 +230,10 @@ function geom(W, H, seed, lm) {
   }
   return L;
  };
- const layers = [
+ const layers = lm ? ENV[lm].l.map((t, i) => town(i, t, [0, 0, .03, .1][i])) : [
   build(0, scatter(0, 6, .04, .08, .05, .1, .2), 0),
   build(1, scatter(1, 9, .022, .045, .08, .17, .3), 0),
-  build(2, [[.07, .05, .27], [.15, .035, .18], ...(lm ? [] : [[.43, .035, .2], [.5, .05, .31], [.57, .03, .15]]), [.9, .04, .24]], .035),
+  build(2, [[.07, .05, .27], [.15, .035, .18], [.43, .035, .2], [.5, .05, .31], [.57, .03, .15], [.9, .04, .24]], .035),
   build(3, [[.935, .08, .6], [.84, .045, .36], [1.03, .06, .46]], .11)
  ];
  const stars = [];
@@ -340,6 +354,20 @@ const LMS = {
   pyr(100, 32, 38, 'c', 'd'); pyr(68, 10, 78, 'a', 'b'); pyr(28, 20, 58, 'c', 'd'); g.R(0, 53, 124, 5, 'e', 'f');
  })}
 };
+// Cảnh quanh địa danh: bốn lớp từ xa tới gần [kiểu, độ cao, các đoạn ngang], và cây tiền cảnh bên trái.
+const SIDE = [[-.02, .2], [.86, 1.02]], RIGHT = [[.82, 1.02]], ENV = {
+ hanoi: {l: [['city', .09], ['trees', .09], ['trees', .15, SIDE], ['trees', .24, RIGHT]], fg: 'willow'},
+ danang: {l: [['hill', .2], ['city', .11], ['city', .14, SIDE], ['trees', .14, RIGHT]], fg: 'palm'},
+ hcm: {l: [['city', .16], ['city', .22], ['city', .28, SIDE], ['trees', .15, RIGHT]], fg: 'palm'},
+ hue: {l: [['hill', .2], ['hill', .13], ['trees', .15, SIDE], ['trees', .26, RIGHT]], fg: 'bamboo'},
+ tokyo: {l: [['fuji', .52], ['city', .15], ['city', .25, SIDE], ['city', .4, RIGHT]], fg: 'sakura'},
+ london: {l: [['city', .1], ['city', .15], ['city', .22, SIDE], ['trees', .2, RIGHT]], fg: 'lamp'},
+ newyork: {l: [['city', .24], ['city', .36, [[-.02, .4], [.72, 1.02]]], ['city', .44, SIDE], ['trees', .12, RIGHT]], fg: 'tree'},
+ paris: {l: [['city', .08], ['city', .12], ['city', .17, SIDE], ['trees', .25, RIGHT]], fg: 'lamp'},
+ sydney: {l: [['hill', .08], ['city', .24, [[.7, 1.02]]], ['trees', .12, SIDE], ['trees', .2, RIGHT]], fg: 'tree'},
+ singapore: {l: [['city', .16], ['city', .3, SIDE], ['trees', .1, SIDE], ['trees', .17, RIGHT]], fg: 'palm'},
+ cairo: {l: [['sand', .1], ['sand', .08], ['sand', .12, SIDE], ['trees', .13, RIGHT]], fg: 'palm'}
+};
 const lmGrid = k => LMS[k].grid || (LMS[k].grid = LMS[k].px());
 const lmNear = (lat, lon) => { for (const k in LMS) { const a = LMS[k].at; if (Math.hypot(a[0] - lat, (a[1] - lon) * Math.cos(lat * Math.PI / 180)) < .36) return k; } return ''; };
 
@@ -441,8 +469,31 @@ function render(buf, W, H, sc) {
  // --- đảo: 0 mờ xa, 1 xa, 2 giữa, 3 gần
  const sunLeft = (so.day || e > -.3 ? sx : mx) < W / 2 ? 1 : -1, cSnow = pack(mix(hor, [240, 244, 250], .8));
  const lit = [0, 0, pack(mix(land[2], P[5], .12 + .3 * dl)), pack(mix(land[2], P[5], .1 + .4 * dl))], cVeg = pack(mix(land[3], P[14], .7)), mist = pack(mix(land[1], hor, .55));
+ const nite = clamp((.12 - e) / .2, 0, 1), sun2 = clamp(e * 2 + .4, .22, 1);
+ const block = (L, id) => { // nhà, cây, đồi, cát
+  const h = L.h, far = [.62, .42, .2, .1][id], base = {city: [150, 158, 172], trees: [74, 124, 70], hill: [84, 130, 92], sand: [224, 184, 118], fuji: [92, 112, 160]}[L.kind];
+  const m = (k, a) => mix(mix(mix(ink, base.map(v => Math.min(255, v * k)), sun2), hor, far), hor, fog * a), A = m(1, .6), B = m(.72, .6), cA = pack(A), cC = pack(m(1.18, .6)), cB2 = pack(B), wn = pack(mix(A, [255, 208, 120], nite * (.9 - far * .7))), wd = pack(mix(B, ink, .15));
+  for (let x = 0; x < W; x++) {
+   const hh = h[x]; if (hh < 1) continue;
+   const top = L.base - hh, slope = sunLeft * (h[Math.min(W - 1, x + 2)] - h[Math.max(0, x - 2)]), q = L.b[x], sh = rnd(q, seed + id + 9);
+   for (let y = Math.max(0, top); y < L.base; y++) {
+    const t = y - top; let c;
+    if (L.kind === 'city') {
+     const i = x - q; c = sh < .35 ? cB2 : sh > .75 ? cC : cA;
+     if (id ? (i & 1) && t % 3 === 2 && t < hh - 2 : (x & 1) && t % 3 === 1) { if (nite > .4) { if (rnd(x * 3 + y * 57, seed + 8) < (id ? .5 : .28)) c = wn; } else if (id) c = wd; }
+    } else if (L.kind === 'fuji') {
+     c = slope > 0 ? cA : cB2; if (t < hh * .3 - 1 + rnd(x >> 1, 5) * hh * .1 && hh > hU * .22) c = pack(mix(mix(ink, [246, 246, 252], sun2), hor, .35)); if (L.base - y < hh * .4 * bay(x, y)) c = mist;
+    } else {
+     const g = .5 + slope * (L.kind === 'trees' ? .1 : .22) - t / (hh + 6) * .55; c = g > bay(x, y) * .9 ? cC : g > bay(x + 1, y + 2) * .5 - .15 ? cA : cB2;
+    }
+    if (snow > .15 && t < 2) c = cSnow;
+    buf[y * W + x] = c;
+   }
+  }
+ };
  const island = id => {
   const L = LY[id], h = L.h, tone = pack(land[id]), dark = pack(land[id + 1]);
+  if (L.kind) return block(L, id);
   for (let x = 0; x < W; x++) {
    const hh = h[x]; if (hh < 1) continue;
    const top = L.base - hh, face = clamp(.38 + sunLeft * (h[Math.min(W - 1, x + 1)] - h[Math.max(0, x - 1)]) * .45, 0, 1);
@@ -528,6 +579,30 @@ function render(buf, W, H, sc) {
 
  // --- tre tiền cảnh: thân cong, đốt, lá rủ; gió mạnh thì nghiêng nhiều và nhanh hơn
  const bU = Math.max(.8, hU / 120), cB = pack(land[4]), cV = pack(mix(land[4], P[14], .75));
+ const fg = sc.lm ? ENV[sc.lm].fg : 'bamboo', sway = (id, a) => Math.sin(T * (.05 + wind * .1) + id) * (a * .4 + wind * a * 1.6) + wind * a, tallS = W < H;
+ const clump = (X, Y, rad, id, c1, c2) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { const d = Math.hypot(x, y * 1.15) / rad; if (d < .72 + rnd((x >> 1) + (y >> 1) * 31, id) * .4) px(Math.round(X) + x, Math.round(Y) + y, y - x * sunLeft * .4 < -rad * .1 && bay(x + 64, y + 64) > d * .7 ? c2 : c1); } };
+ const flora = {
+  palm() { (tallS ? [[-.03, .15, .43, 0], [.06, .27, .56, 2]] : [[-.01, .1, .3, 0], [.05, .19, .45, 2]]).forEach(([a, b, c, id]) => {
+    const x0 = a * W, y1 = c * H, x1 = b * W + sway(id, 3), n = H - y1; for (let i = 0; i <= n; i++) { const t = i / n, x = lerp(x0, x1, Math.pow(t, 1.5)), w = t < .5 ? 3 : 2; for (let k = 0; k < w; k++) px(Math.round(x) + k, Math.round(H - i), i % 5 === 0 || k === 0 ? cV : cB); }
+    [-3.35, -2.85, -2.4, -1.95, -1.45, -1, -.55, -.1, .25].forEach((an, j) => { const L = (18 + rnd(j, id + 3) * 6) * bU, dx = Math.cos(an), dy = Math.sin(an);
+     for (let k = 0; k <= L; k += .5) { const u = k / L, x = x1 + dx * k + sway(id + j, 2) * u, y = y1 + dy * k + u * u * L * (.2 + .55 * Math.abs(dx)); px(Math.round(x), Math.round(y), cV); if (u > .15 && (k * 2 | 0) % 4 === 0) { const f = Math.round((1 - Math.abs(u - .5) * 1.5) * 5 * bU); for (let q = 1; q <= f; q++) px(Math.round(x + dx * q * .5), Math.round(y + q), q < 3 ? cV : cB); } } });
+    px(Math.round(x1), Math.round(y1 + 2), cB); clump(x1 + 1, y1 + 2, 2, 3, cB, cB); }); },
+  willow() { const y1 = H * (tallS ? .4 : .22), end = W * (tallS ? .3 : .2); for (let y = Math.round(y1); y < H; y++) { const t = (y - y1) / (H - y1), w = 3 + t * 5 | 0; for (let k = 0; k < w; k++) px(Math.round(W * .02 - 3 + (1 - t) * 6) + k, y, k ? cB : cV); }
+    for (let x = -4; x < end; x += 2) { const u = clamp(x / end, 0, 1), y = y1 - Math.sin(u * Math.PI * .8 + .3) * H * .035 + u * 6, L = H * (.1 + .2 * rnd(x + 9, 6)) * (1 - u * .45), id = x * .35; px(x, Math.round(y), cB); px(x + 1, Math.round(y), cB); for (let k = 0; k < L; k++) { const q = Math.round(x + sway(id, 3) * k / L); px(q, Math.round(y + k), k % 4 < 3 ? cV : cB); if (k % 4 === (x >> 1 & 3)) px(q + (k & 1 ? 1 : -1), Math.round(y + k), cV); } } },
+  sakura() { const pk = a => pack(mix(mix(ink, [255, 190, 210].map(v => v * a), clamp(e * 2 + .5, .34, 1)), hor, .06)), p1 = pk(.82), p2 = pk(1), y1 = H * (tallS ? .45 : .3);
+    const br = (x0, y0_, x1, y2, th) => { for (let k = 0; k < th; k++) line(x0, y0_ + k, x1, y2 + k, cB); }, en = W * (tallS ? .34 : .24), dy = sway(1, 1.5);
+    br(-3, y1 + H * .14, en * .5, y1 + H * .03, 4); br(en * .5, y1 + H * .03, en, y1 - H * .035 + dy, 2); br(en * .3, y1 + H * .07, en * .72, y1 + H * .12 + dy, 2); br(en * .2, y1 + H * .09, en * .28, y1 - H * .05 + dy, 2);
+    [[0, .11, 9], [.14, .06, 8], [.28, -.05, 9], [.4, .02, 7], [.5, .035, 8], [.62, .005, 7], [.72, .12, 7], [.8, -.02, 7], [.94, -.03, 6], [1.04, -.045, 4], [.55, .1, 5], [.1, -.03, 6]].forEach(([u, v, q], i) => clump(en * u, y1 + H * v + dy * u, Math.max(3, Math.round(q * bU * .9)), i + 40, p1, p2));
+    for (let i = 0; i < 16; i++) { const t = (T * (.35 + rnd(i, 3) * .3) + rnd(i, 4) * H) % (H * .6), x = rnd(i, 5) * en * 1.5 + t * (.25 + wind) + Math.sin(T * .1 + i) * 3; px(Math.round(x), Math.round(y1 + t), p2); } },
+  tree() { const y1 = H * (tallS ? .46 : .3), x = W * (tallS ? .07 : .06); for (let y = Math.round(y1); y < H; y++) { const t = (y - y1) / (H - y1), w = 4 + t * 4 | 0; for (let k = 0; k < w; k++) px(Math.round(x - w / 2) + k, y, k < 1 ? cV : cB); } line(x, y1 + H * .1, x + W * .1, y1 + H * .02, cB);
+    [[-.06, .03, 17], [.0, .07, 16], [.1, .06, 15], [.17, .035, 12], [.03, -.03, 19], [.11, -.005, 17], [.04, .02, 18]].forEach(([u, v, q], i) => clump(x + u * W * (tallS ? 1.1 : .75) + sway(i, 1.5), y1 + v * H, Math.round(q * bU * .95), i + 60, cB, cV)); },
+  lamp() { const x = Math.round(W * (tallS ? .12 : .1)), y1 = Math.round(H * (tallS ? .52 : .4)), gl = pack(mix(land[4], [255, 226, 150], nite)), cg = pack([255, 190, 96]);
+    if (nite > .1) for (let y = -13; y <= 13; y++) for (let q = -13; q <= 13; q++) { const a = (1 - Math.hypot(q, y) / 13.5) * nite; if (a > 0 && a * a * .9 > bay(x + q + 64, y1 + y)) px(x + q, y1 + y, cg); }
+    for (let y = y1 + 6; y < H; y++) { const w = y > H * .9 ? 3 : y > H * .84 ? 2 : 1; for (let k = -w; k <= w; k++) px(x + k, y, k === -w ? cV : cB); } for (let k = -7; k <= 7; k++) px(x + k, y1 + 13, cB); for (let k = -4; k <= 4; k++) { px(x + k, y1 + 6, cB); px(x + k, y1 - 5, cB); }
+    for (let y = -4; y < 6; y++) { const w = y < 0 ? 3 : 3 - (y >> 2); for (let k = -w; k <= w; k++) px(x + k, y1 + y, Math.abs(k) === w ? cB : gl); } for (let k = 0; k < 4; k++) for (let q = -3 + k; q <= 3 - k; q++) px(x + q, y1 - 6 - k, cB);
+    const ry = Math.round(H * .8); for (let q = 0; q < W; q++) { px(q, ry, cB); px(q, ry + 1, cB); if (q % 7 === 0) for (let y = ry; y < H; y++) px(q, y, cB); if (q % 7 === 3) px(q, ry + 4, cB); } }
+ };
+ if (flora[fg]) flora[fg]();
  const fan = (X, Y, id, dir, sz) => { // chùm lá xoè từ một điểm, như nét lá tre trong tranh mực
   const fl2 = Math.sin(T * (.09 + wind * .15) + id) * (.5 + wind * 1.6);
   for (let j = 0, n = 3 + (rnd(id, seed + 31) * 3 | 0); j < n; j++) {
@@ -541,7 +616,7 @@ function render(buf, W, H, sc) {
   if (rnd(id, seed + 37) < .6) fan(Math.round((X + ex) / 2), Math.round((Y + ey) / 2), id + 500, dir, .8);
   if (s > .55 && rnd(id, seed + 38) < .7) fan(X, Y, id + 900, -dir, .85);
  };
- (W < H ? [[-.05, .13, .4, 0], [.02, .27, .47, 1.7]] : [[-.03, .12, .3, 0], [.02, .2, .22, 1.7], [.055, .1, .42, 3.1], [.1, .27, .34, 4.4]]).forEach((st, si) => {
+ if (fg === 'bamboo') (W < H ? [[-.05, .13, .4, 0], [.02, .27, .47, 1.7]] : [[-.03, .12, .3, 0], [.02, .2, .22, 1.7], [.055, .1, .42, 3.1], [.1, .27, .34, 4.4]]).forEach((st, si) => {
   const bx = st[0] * W, tx = st[1] * W, ty = st[2] * H, by = H + 4, qx = bx + (tx - bx) * .12, qy = ty + (by - ty) * .3;
   const n = Math.ceil(Math.hypot(tx - bx, by - ty) * 1.6), sw = (1.2 + wind * 5) * bU * Math.sin(T * (.05 + wind * .09) + st[3]) + wind * 4 * bU;
   let acc = 0, ox = bx, oy = by, node = 0;

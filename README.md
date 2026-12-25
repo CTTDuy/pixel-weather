@@ -23,7 +23,7 @@ Cả app là một file `index.html`, không thư viện, không font hay ảnh 
 
 ## Địa danh
 
-Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền: Tháp Rùa, Cầu Rồng, Landmark 81, chùa Thiên Mụ, Tháp Tokyo, Big Ben, Tượng Nữ thần Tự do, Tháp Eiffel, Nhà hát Opera Sydney, Marina Bay Sands, Kim tự tháp Giza. Đêm thì sáng đèn. Hình tự vẽ bằng lệnh, đã giản lược. Xem thử: `?demo=1&lm=tokyo`.
+Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền: Tháp Rùa, Cầu Rồng, Landmark 81, chùa Thiên Mụ, Tháp Tokyo, Big Ben, Tượng Nữ thần Tự do, Tháp Eiffel, Nhà hát Opera Sydney, Marina Bay Sands, Kim tự tháp Giza. Khung cảnh quanh đó cũng đổi theo: núi Phú Sĩ và hoa anh đào ở Tokyo, phố và cột đèn ở London, đồi cát ở Giza, liễu rủ ở Hà Nội. Đêm thì sáng đèn. Hình tự vẽ bằng lệnh, đã giản lược; hoa anh đào nở quanh năm, không theo mùa thật. Xem thử: `?demo=1&lm=tokyo`.
 
 ## Cài lên điện thoại
 
@@ -53,7 +53,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 73.449 byte (khoảng 72 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 83.242 byte (khoảng 81 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
