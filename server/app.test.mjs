@@ -1,7 +1,7 @@
 // Thử API bằng Open-Meteo giả. Không bài nào gọi mạng thật.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createApp, loadPage, pageForServer } from './app.mjs';
+import { createApp, loadFiles, loadPage, pageForServer } from './app.mjs';
 
 const GOOD = { hourly: { time: ['2026-01-01T00:00'] }, daily: { time: ['2026-01-01'] } };
 const reply = (body, status = 200) => new Response(typeof body === 'string' ? body : JSON.stringify(body), { status });
@@ -9,7 +9,7 @@ const reply = (body, status = 200) => new Response(typeof body === 'string' ? bo
 async function start(t, upstream = () => reply(GOOD), opts = {}) {
   const calls = [], clock = { t: 1e12 };
   const app = createApp({
-    html: loadPage(), now: () => clock.t,
+    html: loadPage(), files: loadFiles(), now: () => clock.t,
     fetch: async (url, o) => { calls.push(url); return upstream(url, o, calls.length); }, ...opts,
   });
   await new Promise(r => app.listen(0, '127.0.0.1', r));
@@ -126,4 +126,11 @@ test('đường dẫn lạ 404, phương thức lạ 405, không lộ file', asy
   for (const p of ['/package.json', '/server/app.mjs', '/..%2fpackage.json', '/api/toString', '/api']) assert.equal((await s.get(p)).status, 404, p);
   const r = await s.get(F, { method: 'POST' }); assert.equal(r.status, 405); assert.equal(r.headers.get('allow'), 'GET, HEAD');
   assert.equal(s.calls.length, 0);
+});
+
+test('phát đủ file để cài lên điện thoại, biểu tượng khai trong manifest có thật', async t => {
+  const s = await start(t), m = await (await s.get('/manifest.webmanifest')).json();
+  assert.equal(m.display, 'standalone');
+  for (const p of ['sw.js', 'icons/apple-touch-icon.png', ...m.icons.map(i => i.src)]) assert.equal((await s.get('/' + p)).status, 200, p);
+  assert.match((await s.get('/sw.js')).headers.get('content-type'), /javascript/);
 });

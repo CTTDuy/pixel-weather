@@ -52,7 +52,7 @@ const routes = {
 };
 
 export function createApp({
-  html, fetch = globalThis.fetch, now = Date.now,
+  html, files = {}, fetch = globalThis.fetch, now = Date.now,
   timeoutMs = 8000, maxEntries = 500, staleMs = 6 * 3600e3, limit = 60, windowMs = 60e3,
 } = {}) {
   const page = pageForServer(html);
@@ -110,6 +110,7 @@ export function createApp({
       try { u = new URL(req.url, 'http://localhost'); } catch { throw new HttpError(400, 'bad address'); }
       if (req.method !== 'GET' && req.method !== 'HEAD') throw new HttpError(405, 'only GET is allowed', { allow: 'GET, HEAD' });
       if (u.pathname === '/' || u.pathname === '/index.html') return send(200, 'text/html; charset=utf-8', page, { 'cache-control': 'no-cache' });
+      if (Object.hasOwn(files, u.pathname)) return send(200, files[u.pathname].type, files[u.pathname].body, { 'cache-control': 'no-cache' });
       if (u.pathname === '/api/health') return json(200, { ok: true, cached: cache.size });
       const route = Object.hasOwn(routes, u.pathname) && routes[u.pathname];
       if (!route) throw new HttpError(404, 'not found');
@@ -124,3 +125,9 @@ export function createApp({
 }
 
 export const loadPage = () => readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+
+// Danh sách cố định: máy chủ không bao giờ đọc file theo địa chỉ người dùng gõ.
+export const loadFiles = () => Object.fromEntries([
+  ['/manifest.webmanifest', 'application/manifest+json'], ['/sw.js', 'text/javascript; charset=utf-8'],
+  ['/icons/icon-192.png', 'image/png'], ['/icons/icon-512.png', 'image/png'], ['/icons/apple-touch-icon.png', 'image/png'],
+].map(([path, type]) => [path, { type, body: readFileSync(new URL('..' + path, import.meta.url)) }]));

@@ -21,6 +21,19 @@ Cả app là một file `index.html`, không thư viện, không font hay ảnh 
 - **°C / °F**, **EN / VI**: đổi đơn vị và ngôn ngữ. App nhớ các lựa chọn này trong trình duyệt.
 - Giờ hiển thị luôn là giờ địa phương của thành phố đang xem, có ghi múi giờ (ví dụ GMT+9).
 
+## Địa danh
+
+Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền: Tháp Rùa, Cầu Rồng, Landmark 81, chùa Thiên Mụ, Tháp Tokyo, Big Ben, Tượng Nữ thần Tự do, Tháp Eiffel, Nhà hát Opera Sydney, Marina Bay Sands, Kim tự tháp Giza. Đêm thì sáng đèn. Hình tự vẽ bằng lệnh, đã giản lược. Xem thử: `?demo=1&lm=tokyo`.
+
+## Cài lên điện thoại
+
+Mở https://cttduy.github.io/pixel-weather/ rồi:
+
+- **Android (Chrome):** menu ba chấm, chọn **Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính**.
+- **iPhone (Safari):** nút **Chia sẻ**, chọn **Thêm vào MH chính**.
+
+App mở toàn màn hình, có biểu tượng riêng, và mở được khi mất mạng (hiện dự báo lần gần nhất).
+
 ## App gửi gì ra ngoài
 
 Chỉ hai thứ, và chỉ tới Open-Meteo:
@@ -40,7 +53,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 60.884 byte (khoảng 59 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 73.449 byte (khoảng 72 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
@@ -85,9 +98,9 @@ Cần Chrome trên máy và máy chủ tạm ở cổng 8460 (lệnh ở trên).
 ## Điều chưa làm
 
 - Trăng mọc lúc mặt trời lặn và lặn lúc mặt trời mọc cho đẹp tranh; pha trăng tính theo ngày nhưng vị trí trăng không theo thiên văn thật. Mặt trời đi đúng theo giờ mọc/lặn nhưng luôn mọc bên trái, lặn bên phải.
-- Chỉ có một khung cảnh (vịnh đảo) cho mọi thành phố.
+- Mới có 11 địa danh; thành phố khác vẫn là vịnh đảo và thuyền buồm.
+- Chưa có bản trên App Store hay Google Play; mới cài qua trình duyệt.
 - Chưa có gió giật, độ ẩm, chỉ số UV, xác suất mưa, cảnh báo thời tiết.
 - Màn hẹp chỉ hiện 7 ngày đầu.
 - Chưa thử trên Safari, Firefox và điện thoại thật; mới thử bằng Chrome trên máy tính ở cỡ 1280x800, 440x956, 390x844, 844x390, 320x568.
 - Dòng "Cập nhật lúc" ghi theo giờ của máy, không theo giờ của thành phố đang xem.
-- Chưa làm thành app cài được (PWA) và chưa có biểu tượng app.

@@ -1,0 +1,17 @@
+{
+  "name": "Thời tiết pixel",
+  "short_name": "Thời tiết",
+  "description": "Thời tiết bằng tranh pixel. Kéo ngang để đi qua một ngày.",
+  "lang": "vi",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080d24",
+  "theme_color": "#080d24",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

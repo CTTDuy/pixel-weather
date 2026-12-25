@@ -4,10 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; worker-src 'self'; connect-src https://api.open-meteo.com https://geocoding-api.open-meteo.com; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="dark">
 <title>Thời tiết pixel</title>
-<link rel="icon" href="data:,">
+<meta name="theme-color" content="#080d24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Thời tiết">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0}
 html,body{height:100%;overflow:hidden;background:#080d24;color:#fff;font:14px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono","Courier New",monospace;-webkit-text-size-adjust:100%}
@@ -178,8 +184,8 @@ function palette(so, cover, rain, snow, fog, storm, fl) {
 
 /* ===== HÌNH DÁNG CẢNH (tính một lần cho mỗi cỡ + hạt giống) ===== */
 let GC = null;
-function geom(W, H, seed) {
- if (GC && GC.W === W && GC.H === H && GC.seed === seed) return GC;
+function geom(W, H, seed, lm) {
+ if (GC && GC.W === W && GC.H === H && GC.seed === seed && GC.lm === lm) return GC;
  const tall = W < H, y0 = Math.round(H * (tall ? .56 : .6)), hU = Math.min(y0, W * (tall ? .6 : .42)), wb = H - y0, wf = tall ? 1.45 : 1, sxa = tall ? .3 : .26;
  const jit = (i, k) => rnd(i, seed * 7 + k);
  // một lớp đảo đá vôi: mỗi đảo là một vòm dốc đứng, đỉnh tròn, kèm một hai vai thấp
@@ -213,7 +219,7 @@ function geom(W, H, seed) {
  const layers = [
   build(0, scatter(0, 6, .04, .08, .05, .1, .2), 0),
   build(1, scatter(1, 9, .022, .045, .08, .17, .3), 0),
-  build(2, [[.07, .05, .27], [.15, .035, .18], [.43, .035, .2], [.5, .05, .31], [.57, .03, .15], [.9, .04, .24]], .035),
+  build(2, [[.07, .05, .27], [.15, .035, .18], ...(lm ? [] : [[.43, .035, .2], [.5, .05, .31], [.57, .03, .15]]), [.9, .04, .24]], .035),
   build(3, [[.935, .08, .6], [.84, .045, .36], [1.03, .06, .46]], .11)
  ];
  const stars = [];
@@ -225,7 +231,7 @@ function geom(W, H, seed) {
   for (let j = 0; j < n; j++) puffs.push({ox: (j / (n - 1) - .5) * w * .78, r: w * .24 * (.55 + .5 * Math.sin(Math.PI * (j + .5) / n)) * (.8 + .4 * rnd(i * 9 + j, seed + 50))});
   clouds.push({x: r(0), y: y0 * yf + w * .12, w, par: .4 + sz * .6, rank: r(4), puffs});
  }
- return GC = {W, H, seed, y0, hU, wb, sxa, layers, stars, clouds};
+ return GC = {W, H, seed, lm, y0, hU, wb, sxa, layers, stars, clouds};
 }
 
 // thuyền buồm ba cột: s buồm, r nẹp buồm, m cột, h thân, d mép boong, c khoang, l đèn, w cửa sổ
@@ -250,12 +256,99 @@ const BOAT = [
  '...hhhhhhhhhhhhhhhhhhhhhhhh...'
 ];
 
+/* ===== ĐỊA DANH =====
+   Thành phố nào gần một địa danh dưới đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền.
+   Hình tự vẽ bằng lệnh, giản lược. Ký tự: a b sáng tối, c d màu phụ, e f nền đất, w cửa sổ (đêm sáng đèn), g phát sáng về đêm. */
+const G2 = (w, h, fn) => {
+ const m = Array.from({length: h}, () => Array(w).fill('.'));
+ const P = (x, y, c) => { x = Math.round(x); y = Math.round(y); if (x >= 0 && x < w && y >= 0 && y < h) m[y][x] = c; };
+ const g = {P,
+  R(x, y, rw, rh, c, c2 = c) { for (let j = 0; j < rh; j++) for (let i = 0; i < rw; i++) P(x + i, y + j, i >= rw * .64 ? c2 : c); },
+  Z(cx, y0, y1, w0, w1, c, c2 = c) { for (let y = y0; y < y1; y++) { const ww = lerp(w0, w1, (y - y0) / Math.max(1, y1 - 1 - y0)), l = Math.round(cx - ww / 2), n = Math.max(1, Math.round(ww)); for (let i = 0; i < n; i++) P(l + i, y, i >= n * .6 ? c2 : c); } },
+  L(x0, y0, x1, y1, c, t = 1) { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) for (let k = 0; k < t; k++) P(lerp(x0, x1, i / n) + k, lerp(y0, y1, i / n), c); },
+  D(cx, cy, r, c) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * .7) P(cx + x, cy + y, c); },
+  W(x, y, rw, rh, sx, sy, c = 'w') { for (let j = 0; j < rh; j += sy) for (let i = 0; i < rw; i += sx) P(x + i, y + j, c); }};
+ fn(g); return m.map(r => r.join(''));
+};
+const lattice = (g, cx, top, bot, half, band) => { // tháp thép: chân xoè, giằng chéo
+ for (let y = top; y < bot; y++) {
+  const t = (y - top) / (bot - top), hw = 1.2 + half * Math.pow(t, 2.3), c = band && (Math.floor((y - top) / 9) & 1) ? 'c' : 'a', s = band && c === 'c' ? 'd' : 'b';
+  for (let x = -Math.round(hw); x <= Math.round(hw); x++) {
+   const edge = hw - Math.abs(x) < 2.6, arch = t > .84 && Math.abs(x) < hw - 5;
+   if (edge || (!arch && ((x + y) % 5 === 0 || (x - y) % 5 === 0))) g.P(cx + x, y, x > 0 ? s : c);
+  }
+ }
+};
+const LMS = {
+ hanoi: {at: [21.03, 105.85], vi: 'Tháp Rùa', en: 'Turtle Tower', pal: {a: [214, 204, 172], b: [160, 150, 124], c: [120, 110, 92], d: [84, 76, 66], e: [92, 140, 78], f: [58, 100, 62]}, px: () => G2(62, 60, g => {
+  g.Z(31, 52, 60, 46, 60, 'e', 'f');
+  const tier = (y, h, w, n) => { g.R(31 - w / 2, y, w, h, 'a', 'b'); g.R(30 - w / 2, y - 2, w + 2, 2, 'c', 'd'); const s = w / n; for (let i = 0; i < n; i++) { const x = Math.round(31 - w / 2 + s * (i + .5)) - 2; g.R(x, y + 4, 4, h - 4, 'w'); g.R(x + 1, y + 3, 2, 1, 'w'); } };
+  tier(38, 15, 36, 3); tier(25, 11, 26, 3); tier(14, 9, 16, 1);
+  g.Z(31, 7, 12, 6, 20, 'c', 'd'); g.P(20, 10, 'c'); g.P(41, 10, 'd'); g.R(30, 3, 2, 4, 'c', 'd');
+  g.D(8, 47, 4, 'f'); g.R(8, 50, 1, 4, 'd'); g.D(54, 48, 3, 'f'); g.R(54, 50, 1, 4, 'd');
+ })},
+ danang: {at: [16.05, 108.2], vi: 'Cầu Rồng', en: 'Dragon Bridge', pal: {a: [206, 210, 216], b: [150, 156, 168], c: [120, 126, 140], d: [150, 92, 20], g: [250, 190, 48], h: [214, 146, 30]}, px: () => G2(122, 50, g => {
+  [16, 46, 76, 104].forEach(x => g.R(x, 35, 4, 15, 'b', 'c'));
+  for (let x = 5; x <= 102; x++) { const y = 25 - 13 * Math.sin((x - 5) / 97 * Math.PI * 2.5 + .1), t = 2 + 4 * clamp((x - 5) / 30, 0, 1); for (let k = 0; k < t; k++) g.P(x, y + k, k > t * .6 ? 'h' : 'g'); if (x % 5 === 0 && x > 14) g.P(x, y - 1, 'g'); }
+  g.R(0, 31, 122, 4, 'a', 'a'); g.R(0, 34, 122, 1, 'b'); g.W(3, 32, 118, 1, 6, 1);
+  g.L(97, 13, 104, 9, 'g', 5); g.R(101, 6, 11, 6, 'g', 'g'); g.R(110, 8, 8, 3, 'g', 'g'); g.L(107, 13, 115, 14, 'h', 2); g.P(108, 7, 'd'); g.P(117, 7, 'g');
+  g.L(102, 5, 94, 1, 'g'); g.L(105, 5, 99, 0, 'h'); g.L(100, 10, 93, 8, 'h'); g.L(112, 14, 111, 18, 'h');
+ })},
+ hcm: {at: [10.82, 106.63], vi: 'Landmark 81', en: 'Landmark 81', pal: {a: [168, 198, 220], b: [104, 134, 166], c: [214, 224, 232], d: [70, 84, 110], e: [104, 150, 96], f: [66, 108, 72]}, px: () => G2(56, 96, g => {
+  g.R(2, 78, 9, 14, 'c', 'd'); g.R(45, 72, 9, 20, 'c', 'd'); g.W(3, 80, 7, 11, 2, 3); g.W(46, 74, 7, 17, 2, 3);
+  [[12, 46], [16, 34], [20, 24], [24, 12], [28, 16], [32, 28], [36, 40], [40, 54]].forEach(([x, y], i) => { g.R(x, y, 4, 92 - y, i & 1 ? 'b' : 'a', i > 3 ? 'd' : 'b'); g.W(x + 1, y + 3, 2, 88 - y, 2, 3); });
+  g.R(26, 2, 1, 10, 'c'); g.R(27, 6, 1, 6, 'b'); g.R(0, 92, 56, 4, 'e', 'f');
+ })},
+ hue: {at: [16.46, 107.59], vi: 'Chùa Thiên Mụ', en: 'Thien Mu Pagoda', pal: {a: [216, 178, 130], b: [168, 124, 90], c: [128, 82, 62], d: [92, 58, 50], e: [104, 146, 84], f: [66, 104, 64]}, px: () => G2(60, 78, g => {
+  g.Z(30, 70, 78, 48, 60, 'e', 'f'); g.R(14, 67, 32, 3, 'c', 'd');
+  for (let i = 0; i < 7; i++) { const w = 24 - i * 2, y = 60 - i * 8; g.R(30 - w / 2, y, w, 7, 'a', 'b'); g.R(29 - w / 2 - 1, y - 1, w + 4, 2, 'c', 'd'); g.R(29, y + 3, 3, 4, 'w'); }
+  g.Z(30, 6, 11, 2, 10, 'c', 'd'); g.R(30, 1, 1, 5, 'c');
+  g.D(6, 62, 5, 'f'); g.D(53, 63, 5, 'f'); g.R(6, 66, 1, 6, 'd'); g.R(53, 66, 1, 6, 'd');
+ })},
+ tokyo: {at: [35.68, 139.65], vi: 'Tháp Tokyo', en: 'Tokyo Tower', pal: {a: [232, 78, 44], b: [178, 48, 36], c: [240, 236, 226], d: [186, 182, 180], e: [104, 146, 100], f: [66, 104, 76], g: [255, 150, 70]}, glow: 'ab', px: () => G2(56, 92, g => {
+  g.R(0, 88, 56, 4, 'e', 'f'); g.R(28, 0, 1, 8, 'a'); g.R(27, 7, 3, 9, 'c', 'd'); lattice(g, 28, 14, 88, 22, true);
+  g.R(24, 38, 9, 4, 'c', 'd'); g.W(25, 39, 8, 1, 2, 1); g.R(19, 60, 19, 6, 'c', 'd'); g.W(20, 62, 17, 1, 2, 1);
+ })},
+ london: {at: [51.51, -.13], vi: 'Big Ben', en: 'Big Ben', pal: {a: [218, 186, 128], b: [168, 134, 88], c: [120, 96, 72], d: [74, 84, 96], e: [112, 116, 122], f: [80, 84, 92], g: [255, 240, 190]}, px: () => G2(88, 88, g => {
+  g.R(0, 83, 88, 5, 'e', 'f'); g.R(26, 62, 60, 21, 'a', 'b'); for (let x = 28; x < 84; x += 4) { g.R(x, 66, 2, 5, 'w'); g.R(x, 75, 2, 5, 'w'); } for (let x = 27; x < 86; x += 8) g.R(x, 57, 2, 5, 'b');
+  g.R(72, 42, 13, 41, 'a', 'b'); [74, 78, 82].forEach(x => { g.R(x, 47, 1, 12, 'w'); g.R(x, 64, 1, 12, 'w'); }); [72, 84].forEach(x => g.R(x, 38, 1, 4, 'c'));
+  g.R(9, 32, 14, 51, 'a', 'b'); [11, 15, 19].forEach(x => g.R(x, 36, 1, 44, 'c')); g.R(8, 18, 16, 14, 'a', 'b'); g.R(8, 31, 16, 1, 'c'); g.D(16, 24, 5, 'c'); g.D(16, 24, 4, 'g'); g.L(16, 24, 16, 21, 'd'); g.L(16, 24, 18, 25, 'd');
+  g.Z(16, 12, 18, 11, 16, 'd', 'f'); g.R(12, 10, 8, 2, 'w'); g.Z(16, 2, 10, 1, 8, 'd', 'f'); g.R(16, 0, 1, 2, 'c');
+ })},
+ newyork: {at: [40.71, -74.01], vi: 'Tượng Nữ thần Tự do', en: 'Statue of Liberty', pal: {a: [128, 194, 170], b: [84, 146, 134], c: [206, 190, 158], d: [152, 134, 110], e: [104, 146, 92], f: [70, 108, 74], g: [255, 206, 90]}, px: () => G2(54, 94, g => {
+  g.Z(27, 88, 94, 44, 54, 'e', 'f'); g.Z(27, 80, 88, 30, 38, 'c', 'd'); g.Z(27, 60, 80, 14, 20, 'c', 'd'); g.R(19, 59, 17, 2, 'c', 'd'); g.R(25, 66, 4, 7, 'd');
+  g.Z(27, 31, 59, 9, 15, 'a', 'b'); [[24, 36, 22, 57], [27, 38, 26, 57], [30, 36, 31, 57]].forEach(l => g.L(...l, 'b')); g.L(23, 33, 32, 43, 'b', 2);
+  g.L(22, 33, 17, 15, 'a', 4); g.R(17, 12, 5, 2, 'c', 'd'); g.D(19, 8, 2, 'g'); g.P(19, 5, 'g'); g.P(20, 4, 'g');
+  g.D(27, 26, 3, 'a'); g.R(29, 24, 2, 5, 'b'); g.R(26, 29, 3, 3, 'b'); g.R(23, 22, 9, 1, 'a', 'b'); [[23, 21, 20, 18], [25, 21, 24, 17], [27, 21, 27, 16], [29, 21, 31, 17], [31, 21, 34, 19]].forEach(l => g.L(...l, 'a'));
+  g.R(32, 35, 5, 9, 'a', 'b'); g.L(30, 34, 33, 40, 'a', 2);
+ })},
+ paris: {at: [48.86, 2.35], vi: 'Tháp Eiffel', en: 'Eiffel Tower', pal: {a: [170, 126, 84], b: [118, 84, 62], c: [150, 110, 76], d: [92, 66, 52], e: [104, 150, 90], f: [68, 108, 70]}, glow: 'ab', px: () => G2(60, 94, g => {
+  g.R(0, 90, 60, 4, 'e', 'f'); g.R(30, 0, 1, 10, 'a'); lattice(g, 30, 8, 90, 25, false); g.R(26, 34, 9, 3, 'a', 'b'); g.R(18, 62, 25, 4, 'a', 'b'); g.W(19, 63, 23, 1, 2, 1);
+  for (let i = -12; i <= 12; i++) g.P(30 + i, 88 - Math.sqrt(1 - i * i / 160) * 13, 'a');
+ })},
+ sydney: {at: [-33.87, 151.21], vi: 'Nhà hát Opera Sydney', en: 'Sydney Opera House', pal: {a: [246, 242, 230], b: [196, 194, 194], c: [198, 162, 130], d: [142, 110, 92], e: [110, 100, 96], f: [82, 76, 78]}, px: () => G2(104, 48, g => {
+  const shell = (x, w, h, y) => { for (let i = 0; i <= w; i++) { const t = i / w, hh = h * Math.sqrt(1 - t * t); for (let j = 0; j < hh; j++) g.P(x + i + (hh - j) * .12, y - j, j < hh * .8 - i * .5 ? (i < 2 ? 'b' : 'a') : 'b'); } };
+  shell(66, 14, 13, 37); shell(54, 18, 24, 37); shell(38, 22, 34, 37); shell(20, 20, 24, 37); shell(8, 15, 14, 37); shell(82, 12, 17, 37); shell(92, 9, 10, 37);
+  g.R(2, 37, 100, 7, 'c', 'd'); g.W(6, 39, 92, 1, 3, 1); g.R(0, 44, 104, 4, 'e', 'f');
+ })},
+ singapore: {at: [1.29, 103.85], vi: 'Marina Bay Sands', en: 'Marina Bay Sands', pal: {a: [206, 216, 222], b: [140, 156, 172], c: [236, 232, 220], d: [150, 146, 146], e: [96, 146, 96], f: [64, 108, 76]}, px: () => G2(104, 72, g => {
+  g.R(0, 67, 104, 5, 'e', 'f'); [22, 50, 78].forEach(x => { g.Z(x, 18, 67, 12, 18, 'a', 'b'); for (let y = 21; y < 65; y += 3) for (let i = -5; i < 6; i += 2) g.P(x + i, y, 'w'); });
+  g.R(8, 13, 86, 4, 'c', 'd'); g.R(12, 17, 78, 1, 'd'); g.R(4, 12, 8, 2, 'c'); g.R(92, 12, 9, 3, 'c', 'd'); for (let x = 16; x < 90; x += 7) g.D(x, 11, 1, 'e'); g.R(30, 61, 40, 6, 'c', 'd'); g.W(32, 63, 36, 1, 3, 1);
+ })},
+ cairo: {at: [30.04, 31.24], vi: 'Kim tự tháp Giza', en: 'Pyramids of Giza', pal: {a: [232, 196, 128], b: [170, 128, 82], c: [220, 182, 116], d: [156, 116, 76], e: [214, 178, 118], f: [168, 132, 88]}, px: () => G2(124, 58, g => {
+  const pyr = (cx, y0, w, c, c2) => { for (let y = y0; y < 53; y++) { const hw = (y - y0) / (53 - y0) * w / 2; for (let x = -hw; x <= hw; x++) g.P(cx + x, y, x > hw * .3 ? c2 : (y - y0) % 5 === 4 && (x + y & 1) ? c2 : c); } };
+  pyr(100, 32, 38, 'c', 'd'); pyr(68, 10, 78, 'a', 'b'); pyr(28, 20, 58, 'c', 'd'); g.R(0, 53, 124, 5, 'e', 'f');
+ })}
+};
+const lmGrid = k => LMS[k].grid || (LMS[k].grid = LMS[k].px());
+const lmNear = (lat, lon) => { for (const k in LMS) { const a = LMS[k].at; if (Math.hypot(a[0] - lat, (a[1] - lon) * Math.cos(lat * Math.PI / 180)) < .36) return k; } return ''; };
+
 /* ===== HÀM VẼ =====
    Hàm thuần: cùng (buf cỡ W x H, sc) thì ra đúng từng điểm ảnh như nhau.
    sc = {h giờ 0..24, sr giờ mọc, ss giờ lặn, cloud 0..1, rain, driz, snow, fog, storm 0..1,
          wind km/h, moon pha trăng 0..1, tick khung hình, seed hạt giống} */
 function render(buf, W, H, sc) {
- const seed = sc.seed | 0, T = sc.tick | 0, G = geom(W, H, seed), y0 = G.y0, hU = G.hU, wb = G.wb, LY = G.layers;
+ const seed = sc.seed | 0, T = sc.tick | 0, G = geom(W, H, seed, sc.lm || ''), y0 = G.y0, hU = G.hU, wb = G.wb, LY = G.layers;
  const so = solar(sc.h, sc.sr, sc.ss), e = so.e;
  const cover = clamp(sc.cloud || 0, 0, 1), rain = clamp(sc.rain || 0, 0, 1), snow = clamp(sc.snow || 0, 0, 1), fog = clamp(sc.fog || 0, 0, 1), storm = clamp(sc.storm || 0, 0, 1), wind = clamp((sc.wind || 0) / 45, 0, 1);
  // chớp: theo chu kỳ 64 khung, khung 0 không bao giờ có chớp
@@ -402,8 +495,21 @@ function render(buf, W, H, sc) {
  const cFog = pack(mix(hor, P[5], .3));
  if (fog > .05) fogBand(y0 - hU * .04, hU * .3, fog * 1.1, cFog, 1);
 
+ // --- địa danh của thành phố, đêm sáng đèn, có bóng dưới nước
+ if (sc.lm) {
+  const M = LMS[sc.lm], gr = lmGrid(sc.lm), gh = gr.length, gw = gr[0].length, x0 = Math.round(W * (W < H ? .53 : .52) - gw / 2), wy = y0 + Math.round(wb * .05), top = wy - gh;
+  const lv = clamp(e * 2 + .42, .3, 1), nt = clamp((.12 - e) / .2, 0, 1), col = {}, f = c => pack(mix(c, hor, fog * .55));
+  for (const k in M.pal) col[k] = f(mix(mix(ink, M.pal[k], lv), hor, .06));
+  col.w = f(mix(mix(ink, [70, 86, 110], lv), [255, 212, 120], nt));
+  for (const k of ['g', 'h', ...(M.glow || '')]) if (M.pal[k]) col[k] = f(mix(mix(ink, M.pal[k], lv), mix(M.pal[k], [255, 214, 120], .25), nt * .92));
+  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const ch = gr[y][x]; if (ch !== '.') px(x0 + x, top + y, ch === 'w' && nt > .5 && rnd(x * 7 + y * 131, 77) < .25 ? col.d || col.b : col[ch]); }
+  for (let k = 0; k < gh * .8; k++) {
+   const y = wy + k, src = gr[gh - 1 - Math.min(gh - 1, Math.round(k * 1.25))], wob = Math.round(Math.sin(k * .7 + T * .25) * Math.min(2.5, k * .2)), q = k / (gh * .8);
+   for (let x = 0; x < gw; x++) { const ch = src[x]; if (ch === '.' || bay(x >> 1, k) < q * q * .9) continue; const lit2 = nt > .5 && (ch === 'g' || ch === 'w' || (M.glow || '').includes(ch)); if (!lit2) px(x0 + x + wob, y, rf[2]); else if ((k + (T >> 3)) % 3) px(x0 + x + wob, y, pack(mix(mix(P[9], ink, .3), [255, 196, 96], .5 * (1 - q)))); }
+  }
+ }
  // --- thuyền: đèn sáng khi trời tối
- {
+ else {
   const rows = BOAT.length, bw = BOAT[0].length, bx = Math.round(W * .6 - bw / 2), wy = y0 + Math.round(wb * .07), by = wy - rows + 2 + Math.round(Math.sin(T * .11) * .7);
   const lv = clamp(e * 2.2 + .34, .3, 1), on = e < .12, f = c => pack(mix(c, hor, fog * .4));
   const col = {s: f(mix(ink, [204, 92, 48], lv * .85)), r: f(mix(ink, [204, 92, 48], lv * .5)), m: f(land[4]), h: f(land[4]), d: f(mix(ink, [158, 108, 66], lv * .8)), c: f(mix(ink, [124, 84, 54], lv * .7)), l: on ? pack([255, 236, 150]) : f(land[4]), w: on ? pack([255, 200, 96]) : f(mix(ink, [124, 84, 54], lv * .5))};
@@ -615,10 +721,11 @@ function view() {
  const L = a => a[i0] == null ? null : lerp(a[i0], a[i1] == null ? a[i0] : a[i1], f);
  return {D, d, h, day: D.days[d], i0, i1, f, t: L(D.t), cloud: L(D.cloud), wind: L(D.wind), code: D.code[i0]};
 }
+const lmNow = () => { const f = qs.get('lm'); if (f && Object.hasOwn(LMS, f)) return f; return S.demo ? '' : lmNear(...coords()); };
 function scene() {
  const tk = fixTick != null ? fixTick : tick;
- if (!S.data) { const n = new Date(); return {h: n.getHours() + n.getMinutes() / 60, sr: 6, ss: 18, cloud: .12, wind: 8, moon: .3, tick: tk, seed: S.seed}; }
- const v = view(), D = v.D, a = fx(D.code[v.i0], D.pr[v.i0]), b = fx(D.code[v.i1], D.pr[v.i1]), o = {h: v.h, sr: v.day.sr, ss: v.day.ss, cloud: (v.cloud == null ? 0 : v.cloud) / 100, wind: v.wind || 0, tick: tk, seed: S.seed};
+ if (!S.data) { const n = new Date(); return {h: n.getHours() + n.getMinutes() / 60, sr: 6, ss: 18, cloud: .12, wind: 8, moon: .3, tick: tk, seed: S.seed, lm: lmNow()}; }
+ const v = view(), D = v.D, a = fx(D.code[v.i0], D.pr[v.i0]), b = fx(D.code[v.i1], D.pr[v.i1]), o = {h: v.h, sr: v.day.sr, ss: v.day.ss, cloud: (v.cloud == null ? 0 : v.cloud) / 100, wind: v.wind || 0, tick: tk, seed: S.seed, lm: lmNow()};
  for (const k in a) o[k] = lerp(a[k], b[k], v.f);
  o.moon = (((Date.parse(v.day.date + 'T12:00Z') / 864e5 + v.h / 24 - 10963.26) / 29.530588853) % 1 + 1) % 1;
  return o;
@@ -707,7 +814,7 @@ function labels() {
  txt('qLab', L.cityLab); txt('preLab', L.pre); txt('cr2', L.cr2); txt('langBtn', S.lang === 'vi' ? 'EN' : 'VI');
  $('q').placeholder = L.cityPh; $('langBtn').setAttribute('aria-label', L.lang); $('langBtn').lang = S.lang === 'vi' ? 'en' : 'vi';
  $('demoBtn').setAttribute('aria-label', L.demo); $('nowBtn').setAttribute('aria-label', L.nowTip);
- $('hr').setAttribute('aria-label', L.hour); $('days').setAttribute('aria-label', L.days); cv.setAttribute('aria-label', L.scene);
+ $('hr').setAttribute('aria-label', L.hour); $('days').setAttribute('aria-label', L.days); { const k = lmNow(); cv.setAttribute('aria-label', (k ? LMS[k][S.lang === 'vi' ? 'vi' : 'en'] + '. ' : '') + L.scene); }
  const pre = $('pre'); pre.textContent = '';
  PRE.forEach((p, i) => { const b = el('button', 'b', p[S.lang === 'vi' ? 0 : 1]); b.type = 'button'; b.onclick = () => pick({p: i}); pre.append(b); });
 }
@@ -808,7 +915,12 @@ setInterval(() => {
  if (S.follow) { const n = nowPos(S.data); if (n.d >= 0 && n.m !== S.m) { S.m = clamp(n.m, 0, nDays() * 1440 - 5); ui(); draw(); } }
  if (!S.demo && !S.busy && !S.err && Date.now() - S.at > 36e5) load(); // mở lâu thì một giờ lấy lại một lần
 }, 30000);
-window.pixelWeather = {render, state: S, scene, frames: () => frames, norm, demoData};
+// cài được lên màn hình chính (chỉ khi mở qua http; bấm đúp file thì bỏ qua)
+if (/^http/.test(location.protocol)) {
+ const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
+ if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+window.pixelWeather = {lmNear, render, state: S, scene, frames: () => frames, norm, demoData};
 fit(); labels(); ui(); draw(); loop(); load();
 })();
 </script>
