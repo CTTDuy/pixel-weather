@@ -29,6 +29,7 @@ Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh 
 
 Mở https://cttduy.github.io/pixel-weather/ rồi:
 
+- **Android, file APK:** tải ở mục [Releases](https://github.com/CTTDuy/pixel-weather/releases), mở file rồi cho phép cài từ nguồn này. Cần Android 8 trở lên. Mã vỏ app ở `android/`, dựng bằng `android/build.sh`, không cần Gradle.
 - **Android (Chrome):** menu ba chấm, chọn **Cài đặt ứng dụng** hoặc **Thêm vào màn hình chính**.
 - **iPhone (Safari):** nút **Chia sẻ**, chọn **Thêm vào MH chính**.
 
@@ -53,7 +54,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 83.242 byte (khoảng 81 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 83.228 byte (khoảng 81 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
@@ -99,7 +100,7 @@ Cần Chrome trên máy và máy chủ tạm ở cổng 8460 (lệnh ở trên).
 
 - Trăng mọc lúc mặt trời lặn và lặn lúc mặt trời mọc cho đẹp tranh; pha trăng tính theo ngày nhưng vị trí trăng không theo thiên văn thật. Mặt trời đi đúng theo giờ mọc/lặn nhưng luôn mọc bên trái, lặn bên phải.
 - Mới có 11 địa danh; thành phố khác vẫn là vịnh đảo và thuyền buồm.
-- Chưa có bản trên App Store hay Google Play; mới cài qua trình duyệt.
+- Chưa có trên App Store hay Google Play. Bản APK mới thử trên máy Android 15 giả lập, chưa thử trên máy thật. iPhone chỉ cài qua Safari.
 - Chưa có gió giật, độ ẩm, chỉ số UV, xác suất mưa, cảnh báo thời tiết.
 - Màn hẹp chỉ hiện 7 ngày đầu.
 - Chưa thử trên Safari, Firefox và điện thoại thật; mới thử bằng Chrome trên máy tính ở cỡ 1280x800, 440x956, 390x844, 844x390, 320x568.
