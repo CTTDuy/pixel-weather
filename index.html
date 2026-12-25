@@ -56,7 +56,7 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
 #tk{position:absolute;left:6px;right:6px;top:27px;display:flex;justify-content:space-between;font-size:11px;line-height:1}
 #tk span{width:0;display:flex;justify-content:center}
 #days{display:grid;grid-template-columns:repeat(10,1fr);gap:2px;pointer-events:auto}
-.d{min-width:0;min-height:64px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(15,20,36,.86);border:2px solid #3a4468;color:#f2ead3;font-size:12px;line-height:1.2;cursor:pointer;text-shadow:none}
+.d{min-width:0;min-height:64px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(15,20,36,.95);border:2px solid #3a4468;color:#f2ead3;font-size:12px;line-height:1.2;cursor:pointer;text-shadow:none}
 .d:hover{border-color:#f2ead3}
 .d[aria-pressed=true]{border-color:#ffd35a;background:#1d2742}
 .d canvas{width:32px;height:28px;image-rendering:crisp-edges;image-rendering:pixelated}
@@ -272,8 +272,8 @@ function render(buf, W, H, sc) {
  const sx = W * (so.day ? lerp(G.sxa, 1 - G.sxa, so.p) : so.am ? G.sxa : 1 - G.sxa), sy = y0 - e * arc * (so.day ? 1 : .6);
  const nf = clamp((-e - .04) / .22, 0, 1);
  const mx = W * lerp(.28, .72, clamp(so.p, 0, 1)), my = y0 - Math.sin(Math.PI * clamp(so.p, 0, 1)) * arc * .85 + rs;
- const vis = (1 - sstep(.7, .97, cover)) * (1 - rain * .9) * (1 - snow * .7) * (1 - storm), gv = vis * (1 - fog * .7);
- const gs = (1.5 + 1.4 * (1 - Math.abs(e))) * gv * clamp(1 + e * 3.2, 0, 1), gm = so.day ? 0 : 1.1 * nf * gv;
+ const vis = (1 - sstep(.7, .97, cover)) * (1 - rain * .9) * (1 - snow * .7) * (1 - storm), gv = vis * (1 - fog * .7), mvis = vis * (1 - sstep(.01, .08, rain + snow)) * (1 - sstep(.55, .85, cover));
+ const gs = (1.5 + 1.4 * (1 - Math.abs(e))) * gv * clamp(1 + e * 3.2, 0, 1), gm = so.day ? 0 : 1.25 * nf * mvis * (1 - fog * .7);
 
  // --- trời: dải màu dither theo ma trận Bayer, quầng sáng quanh mặt trời và trăng
  const R = Math.hypot(W, y0) * .5;
@@ -303,9 +303,9 @@ function render(buf, W, H, sc) {
   for (let dy = -rs; dy <= rs; dy++) for (let dx = -rs; dx <= rs; dx++) { const d2 = dx * dx + dy * dy; if (d2 <= rs * rs + rs * .6 && Y + dy < y0) px(X + dx, Y + dy, d2 > (rs - 1.3) * (rs - 1.3) ? cr : cd); }
  }
  // --- trăng có pha
- if (nf > 0 && vis > .2) {
-  const mr = Math.max(3, rs - 1), ph = clamp(sc.moon == null ? .3 : sc.moon, .09, .91), k = Math.cos(2 * Math.PI * ph), cm = pack(mix(P[4], P[13], .3 + .7 * nf)), cc = pack(mix(P[4], P[13], .1 + .55 * nf)), X = Math.round(mx), Y = Math.round(my);
-  for (let dy = -mr; dy <= mr; dy++) { const hw = Math.sqrt(mr * mr + mr * .6 - dy * dy); for (let dx = -mr; dx <= mr; dx++) if (Math.abs(dx) <= hw && (ph < .5 ? dx : -dx) >= k * hw && Y + dy < y0) px(X + dx, Y + dy, rnd(dx * 3 + dy * 7 >> 1, 5) < .16 ? cc : cm); }
+ if (nf > 0 && mvis > .2) {
+  const mr = Math.max(6, rs + 1), ph = clamp(sc.moon == null ? .3 : sc.moon, .13, .87), k = Math.cos(2 * Math.PI * ph), cm = pack(mix(P[4], P[13], .3 + .7 * nf)), cc = pack(mix(P[4], P[13], .1 + .62 * nf)), cn = pack(mix(P[3], P[13], .1 * nf)), X = Math.round(mx), Y = Math.round(my);
+  for (let dy = -mr; dy <= mr; dy++) { const hw = Math.sqrt(mr * mr + mr * .6 - dy * dy); for (let dx = -mr; dx <= mr; dx++) if (Math.abs(dx) <= hw && Y + dy < y0) px(X + dx, Y + dy, (ph < .5 ? dx : -dx) < k * hw ? cn : Math.hypot(dx + mr * .3, dy - mr * .25) < mr * .26 || Math.hypot(dx - mr * .4, dy + mr * .35) < mr * .2 ? cc : cm); }
  }
  // --- mây bông: mỗi đám là vài hình tròn đáy phẳng, nửa dưới đổ bóng bằng dither
  const drift = sc.h * 9 + T * (.02 + wind * .16), deck = sstep(.72, 1, cover), cuL = pack(mix(P[11], P[12], deck * .85)), cuS = pack(mix(P[12], ink, deck * .25));
@@ -405,7 +405,7 @@ function render(buf, W, H, sc) {
  // --- thuyền: đèn sáng khi trời tối
  {
   const rows = BOAT.length, bw = BOAT[0].length, bx = Math.round(W * .6 - bw / 2), wy = y0 + Math.round(wb * .07), by = wy - rows + 2 + Math.round(Math.sin(T * .11) * .7);
-  const lv = clamp(e * 2.2 + .28, .1, 1), on = e < .12, f = c => pack(mix(c, hor, fog * .4));
+  const lv = clamp(e * 2.2 + .34, .3, 1), on = e < .12, f = c => pack(mix(c, hor, fog * .4));
   const col = {s: f(mix(ink, [204, 92, 48], lv * .85)), r: f(mix(ink, [204, 92, 48], lv * .5)), m: f(land[4]), h: f(land[4]), d: f(mix(ink, [158, 108, 66], lv * .8)), c: f(mix(ink, [124, 84, 54], lv * .7)), l: on ? pack([255, 236, 150]) : f(land[4]), w: on ? pack([255, 200, 96]) : f(mix(ink, [124, 84, 54], lv * .5))};
   const lx = bx + 27, ly = by + 12, cg = pack([255, 176, 74]);
   if (on) for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const a = 1 - Math.hypot(dx, dy) / 7.5; if (a > 0 && Math.pow(a, 1.5) * .9 > bay(lx + dx, ly + dy)) px(lx + dx, ly + dy, cg); }
@@ -435,16 +435,16 @@ function render(buf, W, H, sc) {
   if (rnd(id, seed + 37) < .6) fan(Math.round((X + ex) / 2), Math.round((Y + ey) / 2), id + 500, dir, .8);
   if (s > .55 && rnd(id, seed + 38) < .7) fan(X, Y, id + 900, -dir, .85);
  };
- [[-.03, .12, .3, 0], [.02, .2, .22, 1.7], [.055, .1, .42, 3.1], [.1, .27, .34, 4.4]].forEach((st, si) => {
+ (W < H ? [[-.05, .13, .4, 0], [.02, .27, .47, 1.7]] : [[-.03, .12, .3, 0], [.02, .2, .22, 1.7], [.055, .1, .42, 3.1], [.1, .27, .34, 4.4]]).forEach((st, si) => {
   const bx = st[0] * W, tx = st[1] * W, ty = st[2] * H, by = H + 4, qx = bx + (tx - bx) * .12, qy = ty + (by - ty) * .3;
   const n = Math.ceil(Math.hypot(tx - bx, by - ty) * 1.6), sw = (1.2 + wind * 5) * bU * Math.sin(T * (.05 + wind * .09) + st[3]) + wind * 4 * bU;
   let acc = 0, ox = bx, oy = by, node = 0;
   for (let i = 0; i <= n; i++) {
    const s = i / n, a = (1 - s) * (1 - s), b = 2 * s * (1 - s), x = a * bx + b * qx + s * s * tx + sw * Math.pow(s, 2.2), y = a * by + b * qy + s * s * ty;
    acc += Math.hypot(x - ox, y - oy); ox = x; oy = y;
-   const th = s < .4 ? 3 : s < .8 ? 2 : 1, X = Math.round(x), Y = Math.round(y), nd = acc >= 10 * bU;
+   const th = s < .4 ? 3 : s < .8 ? 2 : 1, X = Math.round(x), Y = Math.round(y), nd = acc >= (W < H ? 13 : 10) * bU;
    for (let k = 0; k < th; k++) px(X + k, Y, !nd && k === 0 && th > 1 ? cV : cB);
-   if (nd) { acc = 0; node++; if (s > .28) leaves(X, Y, si * 40 + node, s); }
+   if (nd) { acc = 0; node++; if (s > (W < H ? .45 : .28)) leaves(X, Y, si * 40 + node, s); }
    if (i === n) { fan(X, Y, si * 40 + 39, 1, 1); fan(X, Y, si * 40 + 38, -1, .8); }
   }
  });
@@ -627,7 +627,7 @@ function scene() {
 const cv = $('scene'), cx = cv.getContext('2d');
 let W = 0, H = 0, img, buf, frames = 0;
 function fit() {
- const vw = innerWidth, vh = innerHeight, s = clamp(Math.round(Math.sqrt(vw * vh / 64000)), 2, 12);
+ const vw = innerWidth, vh = innerHeight, s = clamp(Math.round(Math.sqrt(vw * vh / 92000)), 2, 12);
  W = Math.ceil(vw / s); H = Math.ceil(vh / s);
  cv.width = W; cv.height = H; cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
  img = cx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);

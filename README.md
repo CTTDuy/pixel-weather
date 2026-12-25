@@ -40,11 +40,11 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 60.411 byte (khoảng 59 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 60.708 byte (khoảng 59 KB; nén gzip còn khoảng 23 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
-- Vẽ ở độ phân giải thấp (khoảng 64.000 điểm, ví dụ 320x200 ở màn 1280x800, 195x422 ở điện thoại dọc) rồi phóng lên theo số nguyên, không làm mờ.
+- Vẽ ở độ phân giải thấp (khoảng 92.000 điểm, ví dụ 427x267 ở màn 1280x800, 220x478 ở điện thoại 440x956) rồi phóng lên theo số nguyên, không làm mờ.
 - Mỗi dải màu ít tông và chuyển bằng dither ma trận Bayer 4x4: trời 5 tông cộng 1 tông quầng sáng, nước 4 tông, đảo 5 tông suy ra từ màu chân trời. Cả khung hình có khoảng 28-35 màu.
 - Bảng màu bám theo giờ mọc và giờ lặn thật của ngày đó, nên mùa đông ở London trời tối sớm.
 - Hàm `render(buf, W, H, sc)` là hàm thuần: cùng giờ, thời tiết, kích thước, hạt giống và số khung thì ra y hệt từng điểm ảnh. Mỗi thành phố có một hạt giống riêng nên dáng đảo khác nhau đôi chút.
@@ -65,6 +65,6 @@ Cần Chrome trên máy và máy chủ tạm ở cổng 8460 (lệnh ở trên).
 - Chỉ có một khung cảnh (vịnh đảo) cho mọi thành phố.
 - Chưa có gió giật, độ ẩm, chỉ số UV, xác suất mưa, cảnh báo thời tiết.
 - Màn hẹp chỉ hiện 7 ngày đầu.
-- Chưa thử trên Safari, Firefox và điện thoại thật; mới thử bằng Chrome trên máy tính ở cỡ 1280x800, 390x844, 844x390, 320x568.
+- Chưa thử trên Safari, Firefox và điện thoại thật; mới thử bằng Chrome trên máy tính ở cỡ 1280x800, 440x956, 390x844, 844x390, 320x568.
 - Dòng "Cập nhật lúc" ghi theo giờ của máy, không theo giờ của thành phố đang xem.
 - Chưa làm thành app cài được (PWA) và chưa có biểu tượng app.
