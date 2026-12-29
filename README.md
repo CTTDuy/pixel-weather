@@ -1,8 +1,27 @@
 # Thời tiết pixel
 
+**Mở trang: <https://cttduy.github.io/pixel-weather/>** · [English](#english)
+
 Một trang thời tiết vẽ bằng tranh pixel: vịnh có đảo đá vôi, thuyền buồm, bụi tre. Kéo ngang qua tranh là đi qua 24 giờ của ngày đang chọn; trời, mặt trời, trăng sao, mây, mưa và nhiệt độ đổi theo.
 
 Cả app là một file `index.html`, không thư viện, không font hay ảnh ngoài. Tranh do code tự vẽ từng điểm ảnh.
+
+![Ban ngày: núi Phú Sĩ, Tháp Tokyo bên vịnh, trời nắng, thanh giờ và dự báo 10 ngày ở phía dưới](docs/ban-ngay.png)
+
+![Ban đêm: cùng khung cảnh, có trăng sao và cửa sổ các toà nhà sáng đèn](docs/ban-dem.png)
+
+Hai ảnh chụp ở chế độ mẫu, số liệu trong ảnh là bịa.
+
+## English
+
+A weather page drawn in pixel art. Drag sideways to move through the 24 hours of a day: the sky, sun, moon, clouds, rain and temperature change as you go. Eleven landmarks appear when you pick a city near them. The interface is in Vietnamese and English.
+
+- The whole app is one `index.html`, with no libraries and no outside images or fonts. Forecasts come from [Open-Meteo](https://open-meteo.com/).
+- It never asks for your location. You pick a city.
+- `server/` is an optional small Node API with caching and a rate limit. Run `npm test` for its 22 tests. They need Node 20 or later and make no real network calls.
+- `kiem/thu.mjs` checks the page itself in Chrome: 121 checks with a fake server, covering dragging, city search, lost network and old saved data. It uses a browser helper that is not in this repo yet, so for now you can read it but not run it.
+
+To try it, open `index.html`, or add `?demo=1` to the address for sample data without a network. The screenshots above use that sample data.
 
 ## Cách mở
 
@@ -89,7 +108,7 @@ Máy chủ phát chính file `index.html` này, chỉ đổi địa chỉ gọi 
 
 ## Kiểm thử
 
-Cần Chrome trên máy và máy chủ tạm ở cổng 8460 (lệnh ở trên).
+Cần Chrome trên máy và máy chủ tạm ở cổng 8460 (lệnh ở trên). Ba bài dưới đây còn dùng một file điều khiển trình duyệt chưa có trong repo, nên tải repo về thì chưa chạy được. Phần thử API (`npm test`) thì chạy được ngay.
 
 - `node kiem/thu.mjs`: 121 bài thử tự động, **không gọi mạng thật** (dùng máy chủ giả và chặn Open-Meteo ở tầng mạng).
 - `node kiem/chup.mjs`: chụp lại 19 ảnh trong `shots/`, **không gọi mạng thật**: 14 ảnh tranh ở chế độ mẫu (06:00, 12:00, 17:30, 22:00, mưa, dông, sương mù; hai cỡ màn) và 5 ảnh giao diện (bảng chọn thành phố, báo lỗi mạng, tiếng Anh). Đồng hồ trong trang được đóng băng nên chụp lại lúc nào cũng ra đúng ảnh cũ.
