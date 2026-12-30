@@ -5,8 +5,8 @@ import { readFileSync } from 'node:fs';
 
 const FORECAST = 'https://api.open-meteo.com/v1/forecast';
 const GEOCODE = 'https://geocoding-api.open-meteo.com/v1/search';
-const HOURLY = 'temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day';
-const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset';
+const HOURLY = 'temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day,apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,snowfall';
+const DAILY = 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';
 
 class HttpError extends Error {
   constructor(status, reason, headers = {}) { super(reason); this.status = status; this.headers = headers; }

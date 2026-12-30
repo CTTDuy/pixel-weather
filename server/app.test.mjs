@@ -134,3 +134,11 @@ test('phát đủ file để cài lên điện thoại, biểu tượng khai tro
   for (const p of ['sw.js', 'icons/apple-touch-icon.png', ...m.icons.map(i => i.src)]) assert.equal((await s.get('/' + p)).status, 200, p);
   assert.match((await s.get('/sw.js')).headers.get('content-type'), /javascript/);
 });
+
+test('máy chủ hỏi đúng những trường mà trang cần', async t => {
+  const s = await start(t); await s.get(F);
+  const q = new URL(s.calls[0]).searchParams, html = loadPage(), field = html.match(/const FIELD = \{(.+?)\};/)[1];
+  assert.equal(q.get('hourly'), [...field.matchAll(/'(\w+)'/g)].map(m => m[1]).join());
+  assert.equal(q.get('daily'), html.match(/DV = '([\w,]+)'/)[1]);
+  assert.match(q.get('hourly'), /apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,snowfall$/);
+});

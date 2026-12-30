@@ -32,7 +32,7 @@ const WMO = { 0: 'Trời quang', 1: 'Ít mây', 2: 'Mây rải rác', 3: 'U ám'
 // so những gì app hiện với câu trả lời thô của máy chủ
 async function check(page, name, tz, gmt, lat, lon) {
   const log = await page.evaluate('__log'), e = log[log.length - 1], j = e.json || {};
-  ok(`${name}: yêu cầu dự báo đúng toạ độ và tham số`, e.url === `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=10` && e.status === 200, e.url + ' ' + e.status);
+  ok(`${name}: yêu cầu dự báo đúng toạ độ và tham số`, e.url === `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day,apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=10` && e.status === 200, e.url + ' ' + e.status);
   ok(`${name}: máy chủ trả múi giờ ${tz}, đơn vị °C và km/h, đủ 10 ngày x 24 giờ`, j.timezone === tz && j.hourly_units.temperature_2m === '°C' && j.hourly_units.wind_speed_10m === 'km/h' && j.daily_units.temperature_2m_max === '°C' && j.daily.time.length === 10 && j.hourly.time.length === 240, JSON.stringify([j.timezone, j.hourly_units, j.daily && j.daily.time.length, j.hourly && j.hourly.time.length]));
   ok(`${name}: ngày đầu của dữ liệu là hôm nay theo lịch ${tz} (${today(tz)})`, j.daily.time[0] === today(tz) && j.hourly.time[0] === today(tz) + 'T00:00', j.daily.time[0]);
   const when = await T(page, 'when'), want = clock(tz), shown = (when.match(/\d\d:\d\d/) || [''])[0];
@@ -48,6 +48,15 @@ async function check(page, name, tz, gmt, lat, lon) {
   ok(`${name}: ô hôm nay "${cell}" khớp cao/thấp thô ${j.daily.temperature_2m_max[0]} / ${j.daily.temperature_2m_min[0]}`, cell.endsWith(hi + '°' + lo + '°'), cell);
   const st = await page.evaluate('(d => [d.sr, d.ss])(pixelWeather.state.data.days[0])'), hm = s => +s.slice(11, 13) + s.slice(14, 16) / 60;
   ok(`${name}: giờ mọc/lặn lấy đúng từ dữ liệu (${j.daily.sunrise[0].slice(11)} / ${j.daily.sunset[0].slice(11)})`, Math.abs(st[0] - hm(j.daily.sunrise[0])) < 1e-9 && Math.abs(st[1] - hm(j.daily.sunset[0])) < 1e-9 && st[1] > st[0], JSON.stringify(st));
+  // ô chi tiết trong bảng: gió, cảm giác như, độ ẩm nội suy theo phút; % mưa và UV là số của giờ đang chạy, Open-Meteo ghi ở mốc giờ kế tiếp
+  await click(page, '#wkBtn'); await waitFor(page, 'pixelWeather.sheet() === 1');
+  const cells = () => page.evaluate("[...document.querySelectorAll('#dt dd span')].map(e => e.textContent)"), h = j.hourly, mid = k => h[k][H] + (h[k][H + 1] - h[k][H]) * M / 60;
+  const same = (label, got, raw, unit, slack) => ok(`${name}: ô ${label} "${got}" khớp số thô ${raw == null ? raw : raw.toFixed(2)}`, raw == null ? got.startsWith('--') : got.endsWith(unit) && Math.abs(parseFloat(got) - raw) <= .5 + slack, got);
+  const c = await cells();
+  same('mưa/tuyết', c[0], h.precipitation_probability[H + 1], '%', 0); same('gió', c[1], mid('wind_speed_10m'), ' km/h', .1); same('cảm giác như', c[2], mid('apparent_temperature'), '°', .1); same('độ ẩm', c[3], mid('relative_humidity_2m'), '%', .3); same('UV', c[4], h.uv_index[H + 1], '', 0);
+  await click(page, '#unitBtn');
+  same('gió, đổi sang mph', (await cells())[1], mid('wind_speed_10m') / 1.609344, ' mph', .1); same('cảm giác như, °F', (await cells())[2], mid('apparent_temperature') * 1.8 + 32, '°', .2);
+  await click(page, '#unitBtn'); await click(page, '#wkBtn'); await waitFor(page, 'pixelWeather.sheet() === 0');
   await click(page, '#unitBtn');
   const labF = await page.evaluate("document.getElementById('temp').getAttribute('aria-label')");
   ok(`${name}: đổi sang °F hiện "${labF}" (từ ${expC.toFixed(2)} °C là ${(expC * 1.8 + 32).toFixed(2)} °F)`, / độ F$/.test(labF) && Math.abs(parseInt(labF, 10) - (expC * 1.8 + 32)) <= .56, labF);

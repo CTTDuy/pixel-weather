@@ -24,6 +24,7 @@ const SCENES = [
   ['mua-1400', 2, 14, 5],
   ['dong-1600', 3, 16, null],
   ['suong-mu-0630', 4, 6.5, 0],
+  ['tuyet-1400', 5, 14, 9],
 ];
 // khung đầu tiên có chớp, tính lại y như trong hàm vẽ
 const rnd = (a, b) => { let n = Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) | 0; n = Math.imul(n ^ n >>> 13, 1274126177); return ((n ^ n >>> 16) >>> 0) / 4294967296; };
@@ -62,6 +63,8 @@ const UI = [
     // bấm phím xuống để con trỏ rời ô gõ sang gợi ý đầu: con trỏ nhấp nháy trong ô gõ làm ảnh mỗi lần một khác
     for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key: 'ArrowDown', code: 'ArrowDown', windowsVirtualKeyCode: 40, nativeVirtualKeyCode: 40 });
     await waitFor(page, "document.activeElement === document.querySelector('#sug button')"); }, SIZES],
+  ['bang-tuan-tuyet', '?demo=1&d=5&h=14&tick=9', async (page, w, h) => { await nudge(page, w, h); await click(page, '#wkBtn'); await sleep(700); }, SIZES],
+  ['bang-tuan-nang', '?demo=1&d=0&h=14&tick=9', async (page, w, h) => { await nudge(page, w, h); await click(page, '#wkBtn'); await sleep(700); }, SIZES],
   ['loi-mang-chua-co-so-lieu', '?tick=0', async () => {}, SIZES],
   ['tieng-anh-do-F', '?demo=1&d=1&h=15&tick=0&lang=en&u=f', async (page, w, h) => { await nudge(page, w, h); }, [SIZES[1]]],
 ];
@@ -89,5 +92,11 @@ for (const [name, q, steps, sizes] of UI) {
     const page = await open(base + q, w, h);
     try { await steps(page, w, h); await shoot(page, file); } finally { await page.close(); }
   }
+}
+// hai ảnh đầu README
+for (const [file, hr] of [['ban-ngay.png', 10], ['ban-dem.png', 21]]) {
+  if (!want(file)) continue;
+  const page = await open(`${base}?demo=1&lm=tokyo&d=0&h=${hr}&tick=0&lang=en`, 1280, 800);
+  try { await shoot(page, join('..', 'docs', file)); } finally { await page.close(); }
 }
 process.exit(bad ? 1 : 0);

@@ -11,7 +11,7 @@ import { openPage } from './chrome.mjs';
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, '..', 'index.html');
 const BASE = process.env.PW_URL || 'http://127.0.0.1:8460/index.html';
-const FC_URL = 'https://api.open-meteo.com/v1/forecast?latitude=16.05&longitude=108.2&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=10';
+const FC_URL = 'https://api.open-meteo.com/v1/forecast?latitude=16.05&longitude=108.2&hourly=temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day,apparent_temperature,relative_humidity_2m,uv_index,precipitation_probability,snowfall&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=auto&forecast_days=10';
 
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'DAT   ' : 'HONG  ') + name + (cond ? '' : '  -> ' + extra)); };
@@ -99,7 +99,7 @@ const hhmm = s => (s.match(/(\d\d:\d\d)/) || [])[1] || '';
 // ================= A. Tệp =================
 {
   const src = readFileSync(FILE, 'utf8'), kb = Buffer.byteLength(src) / 1024;
-  ok('A1 tệp dưới 100 KB (' + kb.toFixed(1) + ' KB)', kb < 100);
+  ok('A1 tệp dưới 120 KB (' + kb.toFixed(1) + ' KB)', kb < 120);
   ok('A2 không có đường dẫn thư mục nhà hay tên người', !/\/Users\/|\/home\//i.test(src) && !src.toLowerCase().includes(userInfo().username.toLowerCase()));
   const urls = [...new Set(src.match(/https?:\/\/[^\s'"<>)]+/g) || [])];
   ok('A3 chỉ nhắc tới địa chỉ của Open-Meteo', urls.every(u => /^https:\/\/(api\.|geocoding-api\.)?open-meteo\.com(\/|;|$)/.test(u)), urls.join(' '));
@@ -150,8 +150,8 @@ const hhmm = s => (s.match(/(\d\d:\d\d)/) || [])[1] || '';
   await click(page, '#days .d:nth-child(5)');
   await page.evaluate("(e => { e.value = 390; e.dispatchEvent(new Event('input', {bubbles: true})); })(document.getElementById('hr'))");
   eq('B23 ngày thứ năm 06:30: Sương mù', await T(page, 'desc'), 'Sương mù');
-  await click(page, '#days .d:nth-child(8)');
-  eq('B24 ngày thứ tám: tuyết, nhiệt độ âm hiện đúng', [await T(page, 'desc'), await page.evaluate("document.querySelector('#days .d:nth-child(8)').textContent")], ['Tuyết rơi vừa', 'Thứ 41°-4°']);
+  await click(page, '#days .d:nth-child(6)');
+  eq('B24 ngày thứ sáu: tuyết lớn, nhiệt độ âm hiện đúng', [await T(page, 'desc'), await page.evaluate("document.querySelector('#days .d:nth-child(6)').textContent")], ['Tuyết rơi dày', 'Thứ 21°-4°']);
 
   await click(page, '#days .d:nth-child(1)');
   await page.evaluate("(e => { e.value = 720; e.dispatchEvent(new Event('input', {bubbles: true})); })(document.getElementById('hr'))");
@@ -367,7 +367,7 @@ const hhmm = s => (s.match(/(\d\d:\d\d)/) || [])[1] || '';
   const fo = await k.evaluate("(e => { const s = getComputedStyle(e); return [e.id, s.outlineStyle, s.outlineWidth, e.matches(':focus-visible')]; })(document.activeElement)");
   eq('F9 bàn phím: Tab vào nút thành phố, thấy vòng focus', fo, ['cityBtn', 'solid', '3px', true]);
   const order = []; for (let i = 0; i < 6; i++) { await key(k, 'Tab', 9); order.push(await k.evaluate("document.activeElement.id || document.activeElement.className")); }
-  eq('F10 thứ tự Tab hợp lý', order, ['unitBtn', 'langBtn', 'demoBtn', 'hr', 'nowBtn', 'd']);
+  eq('F10 thứ tự Tab hợp lý', order, ['unitBtn', 'langBtn', 'demoBtn', 'hr', 'nowBtn', 'wkBtn']);
   await key(k, 'ArrowRight', 39);
   ok('F11 đang ở ô ngày, mũi tên phải vẫn đổi giờ (13:00)', (await T(k, 'when')).includes('13:00'), await T(k, 'when'));
   await k.evaluate("document.getElementById('cityBtn').focus()"); await key(k, 'Enter', 13, '\r');

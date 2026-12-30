@@ -16,9 +16,10 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box;margin:0}
+canvas{image-rendering:crisp-edges;image-rendering:pixelated}
 html,body{height:100%;overflow:hidden;background:#080d24;color:#fff;font:14px/1.35 ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;-webkit-text-size-adjust:100%}
 #scene.off{opacity:.3}
-#scene{position:fixed;left:0;top:0;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none}
+#scene{position:fixed;left:0;top:0;touch-action:none;cursor:ew-resize;-webkit-user-select:none;user-select:none}
 #ui{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));text-shadow:1px 0 #0a0e1e,-1px 0 #0a0e1e,0 1px #0a0e1e,0 -1px #0a0e1e,1px 1px #0a0e1e,-1px -1px #0a0e1e,1px -1px #0a0e1e,-1px 1px #0a0e1e}
 button,input{font:inherit;color:inherit;border-radius:0}
 .b{pointer-events:auto;min-height:40px;min-width:44px;padding:0 10px;background:#0f1424;color:#f2ead3;border:2px solid #f2ead3;cursor:pointer;text-shadow:none;font-weight:700}
@@ -33,7 +34,7 @@ header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px
 #desc{font-size:17px;font-weight:700;margin-top:2px}
 #when,#upd{font-size:13px}
 #R{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
-#temp{display:block;image-rendering:crisp-edges;image-rendering:pixelated}
+#temp{display:block}
 #tools{display:flex;gap:4px}
 #pk,#msg,#hint{position:absolute;background:#0f1424;border:2px solid #f2ead3;text-shadow:none;color:#f2ead3}
 #hint{position:relative;align-self:center;max-width:100%;margin-bottom:10px;padding:8px 12px;text-align:center;font-weight:700;animation:nudge 1.2s steps(2,end) infinite}
@@ -65,17 +66,43 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
 .d{min-width:0;min-height:64px;padding:3px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:rgba(15,20,36,.95);border:2px solid #3a4468;color:#f2ead3;font-size:12px;line-height:1.2;cursor:pointer;text-shadow:none}
 .d:hover{border-color:#f2ead3}
 .d[aria-pressed=true]{border-color:#ffd35a;background:#1d2742}
-.d canvas{width:32px;height:28px;image-rendering:crisp-edges;image-rendering:pixelated}
+.d canvas{width:32px;height:28px}
 .d .td{color:#ffd35a}
 .d i{font-style:normal;color:#9fb0d0;margin-left:7px}
 #cr{font-size:11px;text-align:center}
 #cr a{color:inherit;pointer-events:auto}
 [hidden]{display:none!important}
+#wkBtn{padding:0;width:44px;flex:none}
+#wkBtn i{display:block;margin:auto;width:0;border:7px solid transparent;border-bottom:8px solid currentColor;border-top:0}
+#wkBtn[aria-expanded=true] i{transform:rotate(180deg)}
+#days{touch-action:none}
+#wk{position:absolute;left:0;right:0;bottom:0;z-index:1;overflow:auto;overscroll-behavior:contain;pointer-events:auto;text-shadow:none;color:#f2ead3;background:var(--p0,#0f1424);border-top:2px solid #f2ead3;padding:0 max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+#grab{height:16px;padding-top:6px;margin:0 -12px;cursor:ns-resize;touch-action:none}
+#grab i{display:block;width:40px;height:4px;margin:auto;background:#f2ead3}
+#cols{display:grid;grid-template-columns:1fr 1fr;gap:4px 28px;max-width:980px;margin:auto}
+#wk h2{font-size:14px;margin:4px 0 6px}
+.w{display:grid;grid-template-columns:52px 34px 46px 38px 1fr 38px;align-items:center;gap:4px;width:100%;height:36px;padding:0 6px;background:none;border:2px solid transparent;cursor:pointer;text-align:right;font-size:14px}
+.w>:first-child{text-align:left}
+.w[aria-pressed=true]{background:var(--p1);border-color:#ffd35a}
+.w canvas{width:32px;height:28px}
+.lo,.w small,#dt dt,#dt small{color:var(--p2)}
+.w small,#dt dt,#dt small{font-size:12px}
+.w b{display:block;height:8px;margin:0 4px;background:var(--p1);box-shadow:0 0 0 1px var(--p2)}
+.w b i{display:block;height:8px;background:var(--p3)}
+#dt{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#dt div{display:grid;grid-template-columns:36px 1fr;column-gap:8px;align-content:start;min-height:78px;padding:8px;background:var(--p1)}
+#dt canvas{grid-row:1/3;width:33px;height:33px}
+#dt dd{margin:0;font-size:18px;font-weight:700}
+#dt small{display:block;font-weight:400;line-height:1.3}
+#cr3{font-size:11px;text-align:center;margin-top:10px}
+#cr3 a{color:inherit}
 @media(max-width:640px){
+ #cols{grid-template-columns:1fr}.w{height:38px}#dt div{grid-template-columns:1fr}#dt canvas{grid-row:auto;margin-bottom:4px}
  #days{grid-template-columns:repeat(7,1fr)}.d:nth-child(n+8){display:none}
  #desc{font-size:15px}#when,#upd{font-size:12px}.d i{display:block;margin:0}
  #pk{width:calc(100% - 20px)}
 }
+@media(max-height:600px){#ui.open #upd{display:none}}
 @media(prefers-reduced-motion:reduce){#hint{animation:none}}
 </style>
 </head>
@@ -123,10 +150,19 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
     <div id="tk" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
    </div>
    <button class="b" id="nowBtn" type="button"></button>
+   <button class="b" id="wkBtn" type="button" aria-expanded="false" aria-controls="wk"><i aria-hidden="true"></i></button>
   </div>
   <div id="days" role="group"></div>
   <p id="cr"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0) <span id="cr2"></span></p>
  </footer>
+ <section id="wk" aria-labelledby="wkT" hidden>
+  <div id="grab"><i aria-hidden="true"></i></div>
+  <div id="cols">
+   <div><h2 id="wkT"></h2><div id="wd" role="group" aria-labelledby="wkT"></div></div>
+   <div><h2 id="dtT"></h2><dl id="dt"></dl></div>
+  </div>
+  <p id="cr3"></p>
+ </section>
 </div>
 <script>
 'use strict';
@@ -378,28 +414,32 @@ const lmNear = (lat, lon) => { for (const k in LMS) { const a = LMS[k].at; if (M
 function render(buf, W, H, sc) {
  const seed = sc.seed | 0, T = sc.tick | 0, G = geom(W, H, seed, sc.lm || ''), y0 = G.y0, hU = G.hU, wb = G.wb, LY = G.layers;
  const so = solar(sc.h, sc.sr, sc.ss), e = so.e;
+ // bảng mở: top hàng trên cùng bị che, cả bầu trời nén vào phần còn thấy; bot là hàng cuối cần vẽ nước
+ const top = sc.top | 0, ys = y0 - top, up = v => v < y0 ? top + v * ys / y0 : v, bot = sc.bot || H, cov = clamp(sc.cov || 0, 0, 1);
  const cover = clamp(sc.cloud || 0, 0, 1), rain = clamp(sc.rain || 0, 0, 1), snow = clamp(sc.snow || 0, 0, 1), fog = clamp(sc.fog || 0, 0, 1), storm = clamp(sc.storm || 0, 0, 1), wind = clamp((sc.wind || 0) / 45, 0, 1);
  // chớp: theo chu kỳ 64 khung, khung 0 không bao giờ có chớp
  let fl = 0; const cyc = T >> 6;
  if (storm > .3 && rnd(cyc, 92) < .75) { const k = (T & 63) - 8 - (rnd(cyc, 91) * 40 | 0); fl = k === 0 || k === 1 ? 1 : k === 3 ? .45 : 0; }
  const P = palette(so, cover, rain, snow, fog, storm, fl), ink = P[10], hor = P[4], dl = clamp(e * 2 + .3, 0, 1);
  const land = [.2, .36, .58, .8, .96].map((a, i) => mix(mix(hor, ink, a), hor, fog * [.85, .8, .55, .28, .05][i]));
- const sky = P.slice(0, 6).map(pack), wat = P.slice(6, 10).map(pack), cL = pack(P[11]), cS = pack(P[12]), cD = pack(mix(P[12], ink, .3));
+ // tuyết đã đọng: cov 0..1 là độ phủ, cS1 mặt sáng, cS2 mặt khuất
+ const white = a => pack(mix(mix(ink, [242, 246, 252], lerp(.45, 1, dl) * a), hor, .1)), cS1 = white(1), cS2 = white(.8);
+ const sky = P.slice(0, 6).map(pack), wat = P.slice(6, 10).map(c => pack(mix(c, [226, 234, 244], cov * .16 * dl))), cL = pack(P[11]), cS = pack(P[12]), cD = pack(mix(P[12], ink, .3));
  const px = (x, y, c) => { if (x >= 0 && x < W && y >= 0 && y < H) buf[y * W + x] = c; };
  const line = (x0, y0_, x1, y1, c) => { const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1); for (let i = 0; i <= n; i++) px(Math.round(lerp(x0, x1, i / n)), Math.round(lerp(y0_, y1, i / n)), c); };
 
  // --- mặt trời, mặt trăng
  const arc = y0 * (W >= H ? .8 : .62), rs = Math.max(4, Math.round(hU * .058));
- const sx = W * (so.day ? lerp(G.sxa, 1 - G.sxa, so.p) : so.am ? G.sxa : 1 - G.sxa), sy = y0 - e * arc * (so.day ? 1 : .6);
+ const sx = W * (so.day ? lerp(G.sxa, 1 - G.sxa, so.p) : so.am ? G.sxa : 1 - G.sxa), sy = up(y0 - e * arc * (so.day ? 1 : .6));
  const nf = clamp((-e - .04) / .22, 0, 1);
- const mx = W * lerp(.28, .72, clamp(so.p, 0, 1)), my = y0 - Math.sin(Math.PI * clamp(so.p, 0, 1)) * arc * .85 + rs;
+ const mx = W * lerp(.28, .72, clamp(so.p, 0, 1)), my = up(y0 - Math.sin(Math.PI * clamp(so.p, 0, 1)) * arc * .85 + rs);
  const vis = (1 - sstep(.7, .97, cover)) * (1 - rain * .9) * (1 - snow * .7) * (1 - storm), gv = vis * (1 - fog * .7), mvis = vis * (1 - sstep(.01, .08, rain + snow)) * (1 - sstep(.55, .85, cover));
  const gs = (1.5 + 1.4 * (1 - Math.abs(e))) * gv * clamp(1 + e * 3.2, 0, 1), gm = so.day ? 0 : 1.25 * nf * mvis * (1 - fog * .7);
 
  // --- trời: dải màu dither theo ma trận Bayer, quầng sáng quanh mặt trời và trăng
  const R = Math.hypot(W, y0) * .5;
- for (let y = 0; y < y0; y++) {
-  const base = Math.pow(y / y0, 1.1) * 4, row = y * W;
+ for (let y = top; y < y0; y++) {
+  const base = Math.pow((y - top) / ys, 1.1) * 4, row = y * W;
   for (let x = 0; x < W; x++) {
    let v = base, g = 1 - Math.hypot(x - sx, y - sy) / R;
    if (g > 0) v += g * g * gs;
@@ -414,8 +454,8 @@ function render(buf, W, H, sc) {
   for (let i = 0, n = G.stars.length * nf * (1 - fog) * (1 - sstep(.35, .85, cover)) * (1 - Math.min(1, rain * 3 + snow * 2)) | 0; i < n; i++) {
    const s = G.stars[i], tw = rnd(i, (T + s.ph) >> 3);
    if (tw < .14) continue;
-   buf[s.y * W + s.x] = s.b > .75 && tw > .35 ? cA : cB;
-   if (s.b > .93 && tw > .5) { px(s.x - 1, s.y, cB); px(s.x + 1, s.y, cB); px(s.x, s.y - 1, cB); px(s.x, s.y + 1, cB); }
+   const Y = Math.round(up(s.y)); buf[Y * W + s.x] = s.b > .75 && tw > .35 ? cA : cB;
+   if (s.b > .93 && tw > .5) { px(s.x - 1, Y, cB); px(s.x + 1, Y, cB); px(s.x, Y - 1, cB); px(s.x, Y + 1, cB); }
   }
  }
  // --- đĩa mặt trời
@@ -432,7 +472,7 @@ function render(buf, W, H, sc) {
  const drift = sc.h * 9 + T * (.02 + wind * .16), deck = sstep(.72, 1, cover), cuL = pack(mix(P[11], P[12], deck * .85)), cuS = pack(mix(P[12], ink, deck * .25));
  G.clouds.forEach((c, ci) => {
   const k = clamp((cover - c.rank * .85) * 6, 0, 1) * (1 - fog * .9); if (k <= .15) return;
-  const s = .5 + .5 * k, span = W + c.w * 2, cxp = ((c.x * span + drift * c.par) % span + span) % span - c.w, base = Math.round(c.y);
+  const s = .5 + .5 * k, span = W + c.w * 2, cxp = ((c.x * span + drift * c.par) % span + span) % span - c.w, base = Math.round(up(c.y));
   c.puffs.forEach(p => {
    const r = p.r * s, pxc = cxp + p.ox * s, pyc = base - r * .55;
    for (let y = Math.max(0, Math.floor(pyc - r)); y <= base && y < y0; y++) for (let x = Math.max(0, Math.floor(pxc - r)); x <= Math.min(W - 1, Math.ceil(pxc + r)); x++) {
@@ -445,22 +485,22 @@ function render(buf, W, H, sc) {
   const cBk = pack(mix(P[12], P[3], .5)), cRim = pack(mix(P[12], P[11], .3));
   const lobes = (u, f1, f2, a) => Math.max(Math.abs(Math.sin(u * f1)) * a, Math.abs(Math.sin(u * f2 + 1.3)) * a * .7 + a * .25);
   for (let x = 0; x < W; x++) {
-   const u = x + drift * .8, e2 = y0 * (.14 + .3 * deck) + lobes(u + 40, .05, .083, 7), e1 = y0 * (.02 + .3 * deck) + lobes(u, .043, .071, 8);
-   for (let y = 0; y < e2 + 2 && y < y0; y++) {
-    if (y < e1) buf[y * W + x] = bay(x, y) > (e1 - y) / 4 ? cRim : y / e1 < .5 + (bay(x, y) - .5) * .6 ? cD : cS;
-    else if (y < e2 - 1 || bay(x, y) > .25 + (y - e2 + 1) * .25) buf[y * W + x] = cBk;
+   const u = x + drift * .8, e2 = ys * (.14 + .3 * deck) + lobes(u + 40, .05, .083, 7), e1 = ys * (.02 + .3 * deck) + lobes(u, .043, .071, 8);
+   for (let y = 0; y < e2 + 2 && y < ys; y++) {
+    if (y < e1) buf[(top + y) * W + x] = bay(x, y) > (e1 - y) / 4 ? cRim : y / e1 < .5 + (bay(x, y) - .5) * .6 ? cD : cS;
+    else if (y < e2 - 1 || bay(x, y) > .25 + (y - e2 + 1) * .25) buf[(top + y) * W + x] = cBk;
    }
   }
  }
  // --- tia chớp
  if (fl === 1) {
-  let x = W * (.2 + .6 * rnd(cyc, 93)), y = y0 * (.1 + .3 * deck); const cb = pack([255, 255, 236]), cg2 = pack(mix(P[2], [255, 255, 236], .45));
+  let x = W * (.2 + .6 * rnd(cyc, 93)), y = up(y0 * (.1 + .3 * deck)); const cb = pack([255, 255, 236]), cg2 = pack(mix(P[2], [255, 255, 236], .45));
   for (let k = 0; y < y0 - 1 && k < 90; k++) { const nx = x + (rnd(cyc * 97 + k, 94) - .5) * 9, ny = y + 2 + rnd(cyc * 97 + k, 95) * 4; line(x - 1, y, nx - 1, ny, cg2); line(x + 1, y, nx + 1, ny, cg2); line(x, y, nx, ny, cb); if (k % 7 === 3) line(x, y, x + (rnd(k, cyc) - .5) * 22, y + 9, cb); x = nx; y = ny; }
  }
  // --- chim buổi sớm
  const bt = sc.h - sc.sr;
  if (bt > -.3 && bt < 2.6 && rain + snow + fog + storm < .2) {
-  const fx = ((bt + .3) / 2.9 * (W + 60) + W * .3 + T * .2) % (W + 60) - 30, fy = y0 * (.4 - bt * .05) + Math.sin(T * .04) * 3, cb = pack(land[4]);
+  const fx = ((bt + .3) / 2.9 * (W + 60) + W * .3 + T * .2) % (W + 60) - 30, fy = up(y0 * (.4 - bt * .05)) + Math.sin(T * .04) * 3, cb = pack(land[4]);
   for (let i = 0; i < 5; i++) {
    const X = Math.round(fx - Math.abs(i - 2) * 7 - (i & 1) * 2), Y = Math.round(fy + (i - 2) * 4 + Math.sin(T * .07 + i) * 1.2), f = ((T >> 2) + i * 3) & 3, w = f === 0 ? -1 : f === 2 ? 1 : 0;
    px(X - 1, Y, cb); px(X, Y, cb); px(X + 1, Y, cb); px(X - 2, Y + w, cb); px(X + 2, Y + w, cb);
@@ -487,6 +527,7 @@ function render(buf, W, H, sc) {
      const g = .5 + slope * (L.kind === 'trees' ? .1 : .22) - t / (hh + 6) * .55; c = g > bay(x, y) * .9 ? cC : g > bay(x + 1, y + 2) * .5 - .15 ? cA : cB2;
     }
     if (snow > .15 && t < 2) c = cSnow;
+    if (cov > 0 && t < cov * (L.kind === 'city' ? 3 : 2 + hh * .75 * (.6 + .5 * rnd(x >> 1, id + 70)) - bay(x, y) * 5)) c = slope < 0 && L.kind !== 'city' ? cS2 : cS1;
     buf[y * W + x] = c;
    }
   }
@@ -507,6 +548,7 @@ function render(buf, W, H, sc) {
      if (y >= L.base - 1) c = dark;
     } else if (L.base - y < 3 && bay(x, y) < .5) c = mist;
     if (snow > .15 && t < (id > 1 ? 2.5 : 1.2)) c = cSnow;
+    if (cov > 0 && (t < cov * (3 + hh * .62 * (.45 + .75 * noise(x * .22, seed + id + 70)) - bay(x, y) * 7) || (id > 1 && y < L.base - 1 && noise(x * .3 + y * .13, seed + (y >> 2)) * bay(x, y) > 1 - cov * .62))) c = face > .3 ? cS1 : cS2;
     buf[y * W + x] = c;
    }
   }
@@ -523,7 +565,7 @@ function render(buf, W, H, sc) {
  { const a = vis * clamp(1 + e * 8, 0, 1) * (.92 - .4 * Math.max(e, 0)); if (a > .03) lights.push([sx, rs * .5 + 1.5, W * (.05 + .08 * Math.max(e, 0)), a, pack(P[5])]); }
  { const a = gm * .5 * clamp((y0 - my) / (rs * 3), 0, 1); if (a > .1) lights.push([mx, 2, W * .05, a, pack(mix(P[5], P[13], .5))]); }
  const rf = [0, 0, pack(mix(P[9], ink, .3)), pack(mix(P[9], ink, .55))];
- for (let y = y0; y < H; y++) {
+ for (let y = y0; y < bot; y++) {
   const k = y - y0, d = k / wb, row = y * W, wv = Math.pow(d, .75) * 3, len = 2 + (d * 9 | 0), ph = rnd(k, seed + 7) * 97 + Math.sin(k * .9 + T * .22) * (1 + d * 3);
   for (let x = 0; x < W; x++) {
    let i = wv | 0; if ((wv - i - .2) / .6 > bay(x >> 1, y)) i++;
@@ -548,12 +590,12 @@ function render(buf, W, H, sc) {
 
  // --- địa danh của thành phố, đêm sáng đèn, có bóng dưới nước
  if (sc.lm) {
-  const M = LMS[sc.lm], gr = lmGrid(sc.lm), gh = gr.length, gw = gr[0].length, x0 = Math.round(W * (W < H ? .53 : .52) - gw / 2), wy = y0 + Math.round(wb * .05), top = wy - gh;
+  const M = LMS[sc.lm], gr = lmGrid(sc.lm), gh = gr.length, gw = gr[0].length, x0 = Math.round(W * (W < H ? .53 : .52) - gw / 2), wy = y0 + Math.round(wb * .05), tp = wy - gh;
   const lv = clamp(e * 2 + .42, .3, 1), nt = clamp((.12 - e) / .2, 0, 1), col = {}, f = c => pack(mix(c, hor, fog * .55));
   for (const k in M.pal) col[k] = f(mix(mix(ink, M.pal[k], lv), hor, .06));
   col.w = f(mix(mix(ink, [70, 86, 110], lv), [255, 212, 120], nt));
   for (const k of ['g', 'h', ...(M.glow || '')]) if (M.pal[k]) col[k] = f(mix(mix(ink, M.pal[k], lv), mix(M.pal[k], [255, 214, 120], .25), nt * .92));
-  for (let y = 0; y < gh; y++) for (let x = 0; x < gw; x++) { const ch = gr[y][x]; if (ch !== '.') px(x0 + x, top + y, ch === 'w' && nt > .5 && rnd(x * 7 + y * 131, 77) < .25 ? col.d || col.b : col[ch]); }
+  for (let x = 0; x < gw; x++) for (let y = 0, d = 0; y < gh; y++) { const ch = gr[y][x]; d = ch === '.' ? 0 : d + 1; if (ch !== '.') px(x0 + x, tp + y, cov > 0 && ('ef'.includes(ch) && y > gh - 14 ? bay(x, y) < cov : d <= cov * (gr[y + 2 - d + 1]?.[x] === '.' ? 1 : 3 + gh * .07 * noise(x * .5, 5))) ? 'bdf'.includes(ch) ? cS2 : cS1 : ch === 'w' && nt > .5 && rnd(x * 7 + y * 131, 77) < .25 ? col.d || col.b : col[ch]); }
   for (let k = 0; k < gh * .8; k++) {
    const y = wy + k, src = gr[gh - 1 - Math.min(gh - 1, Math.round(k * 1.25))], wob = Math.round(Math.sin(k * .7 + T * .25) * Math.min(2.5, k * .2)), q = k / (gh * .8);
    for (let x = 0; x < gw; x++) { const ch = src[x]; if (ch === '.' || bay(x >> 1, k) < q * q * .9) continue; const lit2 = nt > .5 && (ch === 'g' || ch === 'w' || (M.glow || '').includes(ch)); if (!lit2) px(x0 + x + wob, y, rf[2]); else if ((k + (T >> 3)) % 3) px(x0 + x + wob, y, pack(mix(mix(P[9], ink, .3), [255, 196, 96], .5 * (1 - q)))); }
@@ -566,7 +608,7 @@ function render(buf, W, H, sc) {
   const col = {s: f(mix(ink, [204, 92, 48], lv * .85)), r: f(mix(ink, [204, 92, 48], lv * .5)), m: f(land[4]), h: f(land[4]), d: f(mix(ink, [158, 108, 66], lv * .8)), c: f(mix(ink, [124, 84, 54], lv * .7)), l: on ? pack([255, 236, 150]) : f(land[4]), w: on ? pack([255, 200, 96]) : f(mix(ink, [124, 84, 54], lv * .5))};
   const lx = bx + 27, ly = by + 12, cg = pack([255, 176, 74]);
   if (on) for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const a = 1 - Math.hypot(dx, dy) / 7.5; if (a > 0 && Math.pow(a, 1.5) * .9 > bay(lx + dx, ly + dy)) px(lx + dx, ly + dy, cg); }
-  for (let r = 0; r < rows; r++) for (let x = 0; x < bw; x++) { const ch = BOAT[r][x]; if (ch !== '.') px(bx + x, by + r, col[ch]); }
+  for (let r = 0; r < rows; r++) for (let x = 0; x < bw; x++) { const ch = BOAT[r][x]; if (ch !== '.') px(bx + x, by + r, cov > .3 && ch !== 'm' && 'l.m'.includes(r ? BOAT[r - 1][x] : '.') ? cS1 : col[ch]); }
   for (let k = 1; k < rows; k++) {
    const y = wy + 1 + k, wob = Math.round(Math.sin(k * .9 + T * .3)), src = BOAT[rows - 1 - k];
    if (k > 3 && (k + (T >> 3) & 1)) continue;
@@ -578,7 +620,7 @@ function render(buf, W, H, sc) {
  if (fog > .05) { fogBand(y0 + wb * .12, wb * .2, fog * .65, cFog, 2); fogBand(y0 + wb * .5, wb * .16, fog * .5, cFog, 3); }
 
  // --- tre tiền cảnh: thân cong, đốt, lá rủ; gió mạnh thì nghiêng nhiều và nhanh hơn
- const bU = Math.max(.8, hU / 120), cB = pack(land[4]), cV = pack(mix(land[4], P[14], .75));
+ const bU = Math.max(.8, hU / 120), cB = pack(land[4]), cV = pack(mix(mix(land[4], P[14], .75), [236, 241, 250], cov * lerp(.35, .85, dl)));
  const fg = sc.lm ? ENV[sc.lm].fg : 'bamboo', sway = (id, a) => Math.sin(T * (.05 + wind * .1) + id) * (a * .4 + wind * a * 1.6) + wind * a, tallS = W < H;
  const clump = (X, Y, rad, id, c1, c2) => { for (let y = -rad; y <= rad; y++) for (let x = -rad; x <= rad; x++) { const d = Math.hypot(x, y * 1.15) / rad; if (d < .72 + rnd((x >> 1) + (y >> 1) * 31, id) * .4) px(Math.round(X) + x, Math.round(Y) + y, y - x * sunLeft * .4 < -rad * .1 && bay(x + 64, y + 64) > d * .7 ? c2 : c1); } };
  const flora = {
@@ -647,15 +689,15 @@ function render(buf, W, H, sc) {
   const c = pack(mix(hor, [244, 247, 252], .85));
   for (let i = 0, n = snow * W * H / 200 | 0; i < n; i++) {
    const t = rnd(i, 32) * H + T * (.5 + rnd(i, 31) * 1.1), y = t % H | 0, x = ((rnd(i * 13 + Math.floor(t / H), 33) * W + Math.sin(T * .07 + i) * 2 + T * wind * .6) % W + W) % W | 0;
-   px(x, y, c); if (i % 7 === 0) px(x + 1, y, c);
+   px(x, y, c); if (i % 7 === 0) { px(x + 1, y, c); if (snow > .8) { px(x, y + 1, c); px(x + 1, y + 1, c); } }
   }
  }
 }
 
 /* ===== CHỮ ===== */
 const TX = {
- vi: {title: 'Thời tiết pixel', hint: '<< Kéo ngang để đi qua một ngày >>', now: 'Bây giờ', sample: 'DỮ LIỆU MẪU', sampleCity: 'Vịnh Mẫu', sampleBtn: 'Mẫu', sampleNote: 'Số liệu bịa để xem thử, không phải dự báo thật.', updated: 'Cập nhật lúc', loading: 'Đang tải dự báo...', nodata: 'Chưa có số liệu', err: 'Không lấy được dự báo từ Open-Meteo: ', keep: ' Đang hiện bản đã lưu, cập nhật lúc ', none: ' Chưa có số liệu nào để hiện.', e_offline: 'máy đang mất mạng.', e_timeout: 'chờ quá 12 giây không thấy trả lời.', e_http: 'máy chủ báo lỗi ', e_bad: 'dữ liệu trả về không đọc được.', e_net: 'không kết nối được.', retry: 'Thử lại', useSample: 'Dùng dữ liệu mẫu', close: 'Đóng', cityLab: 'Tìm thành phố', cityPh: 'Gõ tên, ví dụ Huế', pre: 'Thành phố có sẵn', noRes: 'Không thấy thành phố nào tên như vậy.', searching: 'Đang tìm...', searchErr: 'Không tìm được: ', pkNote: 'App chỉ gửi tới Open-Meteo chữ bạn gõ ở ô này và toạ độ thành phố bạn chọn. App không dùng định vị.', pkDemo: 'Đang xem dữ liệu mẫu. Chọn một thành phố thì app sẽ tải dự báo thật.', cityBtn: 'Đổi thành phố, đang xem ', hour: 'Giờ trong ngày', days: 'Dự báo các ngày', unit: 'Đổi đơn vị nhiệt độ, đang dùng độ ', lang: 'Switch to English', demo: 'Dữ liệu mẫu, không cần mạng', hi: 'cao nhất', lo: 'thấp nhất', deg: 'độ', scene: 'Tranh pixel một vịnh đảo, đổi theo giờ và thời tiết. Kéo ngang để đổi giờ.', cr2: 'Gói miễn phí của Open-Meteo chỉ dành cho mục đích phi thương mại.', unk: 'Không rõ thời tiết', nowTip: 'Quay về giờ hiện tại'},
- en: {title: 'Pixel weather', hint: '<< Drag sideways to move through a day >>', now: 'Now', sample: 'SAMPLE DATA', sampleCity: 'Sample Bay', sampleBtn: 'Demo', sampleNote: 'Made-up numbers for a preview, not a real forecast.', updated: 'Updated at', loading: 'Loading forecast...', nodata: 'No data yet', err: 'Could not get the forecast from Open-Meteo: ', keep: ' Showing the saved copy, updated at ', none: ' There is no data to show yet.', e_offline: 'this device is offline.', e_timeout: 'no answer after 12 seconds.', e_http: 'the server returned error ', e_bad: 'the data could not be read.', e_net: 'could not connect.', retry: 'Try again', useSample: 'Use sample data', close: 'Close', cityLab: 'Find a city', cityPh: 'Type a name, e.g. Hue', pre: 'Ready-made cities', noRes: 'No city found with that name.', searching: 'Searching...', searchErr: 'Search failed: ', pkNote: 'The app only sends Open-Meteo the text you type here and the coordinates of the city you pick. It does not use your location.', pkDemo: 'You are viewing sample data. Pick a city and the app will load a real forecast.', cityBtn: 'Change city, now showing ', hour: 'Hour of the day', days: 'Daily forecast', unit: 'Change temperature unit, now using degrees ', lang: 'Chuyển sang tiếng Việt', demo: 'Sample data, no network needed', hi: 'high', lo: 'low', deg: 'degrees', scene: 'Pixel art of a bay with islands that changes with the hour and the weather. Drag sideways to change the hour.', cr2: 'The free Open-Meteo plan is for non-commercial use only.', unk: 'Unknown weather', nowTip: 'Back to the current time'}
+ vi: {title: 'Thời tiết pixel', hint: '<< Kéo ngang để đi qua một ngày >>', now: 'Bây giờ', sample: 'DỮ LIỆU MẪU', sampleCity: 'Vịnh Mẫu', sampleBtn: 'Mẫu', sampleNote: 'Số liệu bịa để xem thử, không phải dự báo thật.', updated: 'Cập nhật lúc', loading: 'Đang tải dự báo...', nodata: 'Chưa có số liệu', err: 'Không lấy được dự báo từ Open-Meteo: ', keep: ' Đang hiện bản đã lưu, cập nhật lúc ', none: ' Chưa có số liệu nào để hiện.', e_offline: 'máy đang mất mạng.', e_timeout: 'chờ quá 12 giây không thấy trả lời.', e_http: 'máy chủ báo lỗi ', e_bad: 'dữ liệu trả về không đọc được.', e_net: 'không kết nối được.', retry: 'Thử lại', useSample: 'Dùng dữ liệu mẫu', close: 'Đóng', cityLab: 'Tìm thành phố', cityPh: 'Gõ tên, ví dụ Huế', pre: 'Thành phố có sẵn', noRes: 'Không thấy thành phố nào tên như vậy.', searching: 'Đang tìm...', searchErr: 'Không tìm được: ', pkNote: 'App chỉ gửi tới Open-Meteo chữ bạn gõ ở ô này và toạ độ thành phố bạn chọn. App không dùng định vị.', pkDemo: 'Đang xem dữ liệu mẫu. Chọn một thành phố thì app sẽ tải dự báo thật.', cityBtn: 'Đổi thành phố, đang xem ', hour: 'Giờ trong ngày', days: 'Dự báo các ngày', unit: 'Đổi đơn vị đo, đang dùng độ ', lang: 'Switch to English', demo: 'Dữ liệu mẫu, không cần mạng', hi: 'cao nhất', lo: 'thấp nhất', deg: 'độ', scene: 'Tranh pixel một vịnh đảo, đổi theo giờ và thời tiết. Kéo ngang để đổi giờ.', cr2: 'Gói miễn phí của Open-Meteo chỉ dành cho mục đích phi thương mại.', unk: 'Không rõ thời tiết', nowTip: 'Quay về giờ hiện tại', wkOpen: 'Mở bảng tuần và chi tiết', wkClose: 'Đóng bảng tuần', week: ' ngày', at: ' lúc ', pp: 'khả năng mưa hoặc tuyết ', rain: 'Mưa', snow: 'Tuyết', inHour: ' trong giờ này', wind: 'Gió', winds: ['Lặng', 'Gió nhẹ', 'Gió vừa', 'Gió mạnh', 'Rất mạnh'], feel: 'Cảm giác như', real: 'Nhiệt độ thật ', hum: 'Độ ẩm', hums: ['Khô', 'Vừa', 'Ẩm', 'Rất ẩm'], uv: 'UV', uvs: ['Thấp', 'Vừa', 'Cao', 'Rất cao', 'Cực cao'], rise: 'Mặt trời mọc', set: 'Lặn '},
+ en: {title: 'Pixel weather', hint: '<< Drag sideways to move through a day >>', now: 'Now', sample: 'SAMPLE DATA', sampleCity: 'Sample Bay', sampleBtn: 'Demo', sampleNote: 'Made-up numbers for a preview, not a real forecast.', updated: 'Updated at', loading: 'Loading forecast...', nodata: 'No data yet', err: 'Could not get the forecast from Open-Meteo: ', keep: ' Showing the saved copy, updated at ', none: ' There is no data to show yet.', e_offline: 'this device is offline.', e_timeout: 'no answer after 12 seconds.', e_http: 'the server returned error ', e_bad: 'the data could not be read.', e_net: 'could not connect.', retry: 'Try again', useSample: 'Use sample data', close: 'Close', cityLab: 'Find a city', cityPh: 'Type a name, e.g. Hue', pre: 'Ready-made cities', noRes: 'No city found with that name.', searching: 'Searching...', searchErr: 'Search failed: ', pkNote: 'The app only sends Open-Meteo the text you type here and the coordinates of the city you pick. It does not use your location.', pkDemo: 'You are viewing sample data. Pick a city and the app will load a real forecast.', cityBtn: 'Change city, now showing ', hour: 'Hour of the day', days: 'Daily forecast', unit: 'Change units, now using degrees ', lang: 'Chuyển sang tiếng Việt', demo: 'Sample data, no network needed', hi: 'high', lo: 'low', deg: 'degrees', scene: 'Pixel art of a bay with islands that changes with the hour and the weather. Drag sideways to change the hour.', cr2: 'The free Open-Meteo plan is for non-commercial use only.', unk: 'Unknown weather', nowTip: 'Back to the current time', wkOpen: 'Open the week and details', wkClose: 'Close the week', week: ' days', at: ' at ', pp: 'chance of rain or snow ', rain: 'Rain', snow: 'Snow', inHour: ' this hour', wind: 'Wind', winds: ['Calm', 'Light', 'Moderate', 'Strong', 'Very strong'], feel: 'Feels like', real: 'Actual ', hum: 'Humidity', hums: ['Dry', 'Medium', 'Humid', 'Very humid'], uv: 'UV', uvs: ['Low', 'Moderate', 'High', 'Very high', 'Extreme'], rise: 'Sunrise', set: 'Sets '}
 };
 const WMO = {0: ['Trời quang', 'Clear sky'], 1: ['Ít mây', 'Mainly clear'], 2: ['Mây rải rác', 'Partly cloudy'], 3: ['U ám', 'Overcast'], 45: ['Sương mù', 'Fog'], 48: ['Sương mù đóng băng', 'Rime fog'], 51: ['Mưa phùn nhẹ', 'Light drizzle'], 53: ['Mưa phùn', 'Drizzle'], 55: ['Mưa phùn dày', 'Dense drizzle'], 56: ['Mưa phùn băng giá nhẹ', 'Light freezing drizzle'], 57: ['Mưa phùn băng giá dày', 'Dense freezing drizzle'], 61: ['Mưa nhẹ', 'Slight rain'], 63: ['Mưa vừa', 'Moderate rain'], 65: ['Mưa to', 'Heavy rain'], 66: ['Mưa băng giá nhẹ', 'Light freezing rain'], 67: ['Mưa băng giá to', 'Heavy freezing rain'], 71: ['Tuyết rơi nhẹ', 'Slight snowfall'], 73: ['Tuyết rơi vừa', 'Moderate snowfall'], 75: ['Tuyết rơi dày', 'Heavy snowfall'], 77: ['Hạt tuyết', 'Snow grains'], 80: ['Mưa rào nhẹ', 'Slight rain showers'], 81: ['Mưa rào', 'Rain showers'], 82: ['Mưa rào rất to', 'Violent rain showers'], 85: ['Mưa tuyết nhẹ', 'Slight snow showers'], 86: ['Mưa tuyết to', 'Heavy snow showers'], 95: ['Dông', 'Thunderstorm'], 96: ['Dông kèm mưa đá nhẹ', 'Thunderstorm with slight hail'], 99: ['Dông kèm mưa đá to', 'Thunderstorm with heavy hail']};
 // nhóm thời tiết theo khoảng mã WMO; mã lạ thì coi là mây
@@ -673,7 +715,8 @@ function fx(c, pr) {
 
 /* ===== DỮ LIỆU ===== */
 const FC = 'https://api.open-meteo.com/v1/forecast', GEO = 'https://geocoding-api.open-meteo.com/v1/search';
-const HV = 'temperature_2m,weather_code,cloud_cover,precipitation,wind_speed_10m,is_day', DV = 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset';
+const FIELD = {t: 'temperature_2m', code: 'weather_code', cloud: 'cloud_cover', pr: 'precipitation', wind: 'wind_speed_10m', isd: 'is_day', feel: 'apparent_temperature', hum: 'relative_humidity_2m', uv: 'uv_index', pp: 'precipitation_probability', sf: 'snowfall'};
+const HV = Object.values(FIELD).join(), DV = 'weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max';
 const PRE = [['Hà Nội', 'Hanoi', 21.03, 105.85], ['Đà Nẵng', 'Da Nang', 16.05, 108.2], ['TP. Hồ Chí Minh', 'Ho Chi Minh City', 10.82, 106.63], ['Tokyo', 'Tokyo', 35.68, 139.65], ['London', 'London', 51.51, -.13], ['New York', 'New York', 40.71, -74.01]];
 const SK = 'pixel-weather:v1', qs = new URLSearchParams(location.search);
 let store = {};
@@ -694,28 +737,33 @@ function norm(j) {
  if (!d || !h || !Array.isArray(d.time) || !d.time.length || !Array.isArray(h.time)) throw Error('bad');
  const at = {}; h.time.forEach((t, i) => { at[t] = i; });
  const hm = s => typeof s === 'string' && s.length >= 16 ? +s.slice(11, 13) + s.slice(14, 16) / 60 : NaN;
- const D = {off: +j.utc_offset_seconds || 0, days: [], t: [], code: [], cloud: [], pr: [], wind: [], isd: []};
+ const D = {off: +j.utc_offset_seconds || 0, days: [], cov: []};
+ for (const f in FIELD) D[f] = [];
  d.time.forEach((date, i) => {
   const b = D.t.length;
   for (let k = 0; k < 24; k++) {
    const ix = at[date + 'T' + (k < 10 ? '0' : '') + k + ':00'], g = n => ix == null ? null : num(h[n], ix);
-   D.t.push(g('temperature_2m')); D.code.push(g('weather_code')); D.cloud.push(g('cloud_cover')); D.pr.push(g('precipitation')); D.wind.push(g('wind_speed_10m')); D.isd.push(g('is_day'));
+   for (const f in FIELD) D[f].push(g(FIELD[f]));
   }
   let sr = hm(d.sunrise && d.sunrise[i]), ss = hm(d.sunset && d.sunset[i]);
-  if (!(ss - sr > .2)) { if (D.isd[b + 12]) { sr = -6; ss = 30; } else sr = ss = 12; } // vùng cực: ngày trắng hoặc đêm trắng
-  D.days.push({date: String(date).slice(0, 10), code: num(d.weather_code, i), hi: num(d.temperature_2m_max, i), lo: num(d.temperature_2m_min, i), sr, ss});
+  const real = ss - sr > .2;
+  if (!real) { if (D.isd[b + 12]) { sr = -6; ss = 30; } else sr = ss = 12; } // vùng cực: ngày trắng hoặc đêm trắng
+  D.days.push({date: String(date).slice(0, 10), code: num(d.weather_code, i), hi: num(d.temperature_2m_max, i), lo: num(d.temperature_2m_min, i), pp: num(d.precipitation_probability_max, i), real, sr, ss});
  });
+ // tuyết đọng: cộng dồn từng giờ (5 cm là phủ kín), ấm hoặc mưa thì tan. Bản lưu cũ không có snowfall thì đoán theo mã thời tiết.
+ D.code.reduce((c, k, i) => { const sn = fx(k).snow, t = D.t[i]; c = clamp(c + (D.sf[i] == null ? sn * 1.5 : D.sf[i]) / 5 - (t > 1.5 ? (t - 1.5) * .03 : 0) - (sn ? 0 : (D.pr[i] || 0) * .05), 0, 1); D.cov.push(Math.max(c, sn * .35)); return c; }, 0);
  if (D.t.every(v => v == null)) throw Error('bad');
  return D;
 }
 
 // dữ liệu mẫu: cùng khuôn với câu trả lời thật, mỗi ngày một kiểu thời tiết
 function demoData() {
- const plan = [[0, 31, 24, 8], [2, 31, 25, 12], [63, 27, 23, 22], [95, 29, 24, 38], [45, 27, 21, 4], [3, 27, 22, 14], [53, 25, 21, 9], [73, 1, -4, 16], [81, 29, 24, 20], [1, 32, 25, 30]];
- const j = {utc_offset_seconds: 25200, hourly: {time: [], temperature_2m: [], weather_code: [], cloud_cover: [], precipitation: [], wind_speed_10m: [], is_day: []}, daily: {time: [], weather_code: [], temperature_2m_max: [], temperature_2m_min: [], sunrise: [], sunset: []}};
+ const lists = v => Object.fromEntries(['time', ...v.split(',')].map(k => [k, []]));
+ const plan = [[0, 31, 24, 8], [2, 31, 25, 12], [63, 27, 23, 22], [95, 29, 24, 38], [45, 27, 21, 4], [75, 1, -4, 16], [53, 25, 21, 9], [3, 27, 22, 14], [81, 29, 24, 20], [1, 32, 25, 30]];
+ const j = {utc_offset_seconds: 25200, hourly: lists(HV), daily: lists(DV)};
  plan.forEach((p, d) => {
   const dt = new Date(Date.UTC(2026, 3, 22 + d)).toISOString().slice(0, 10), code = p[0], hi = p[1], lo = p[2], H = j.hourly, Dy = j.daily;
-  Dy.time.push(dt); Dy.weather_code.push(code); Dy.temperature_2m_max.push(hi); Dy.temperature_2m_min.push(lo); Dy.sunrise.push(dt + 'T05:42'); Dy.sunset.push(dt + 'T17:48');
+  Dy.time.push(dt); Dy.weather_code.push(code); Dy.temperature_2m_max.push(hi); Dy.temperature_2m_min.push(lo); Dy.sunrise.push(dt + 'T05:42'); Dy.sunset.push(dt + 'T17:48'); Dy.precipitation_probability_max.push({0: 0, 1: 5, 2: 10, 3: 20, 45: 10, 53: 60, 63: 90, 75: 95, 81: 80, 95: 85}[code]);
   for (let h = 0; h < 24; h++) {
    let c = code, cl = 13, pr = 0;
    if (code === 2) { c = h < 7 || h > 19 ? 1 : 2; cl = c === 1 ? 18 : 45; }
@@ -724,11 +772,14 @@ function demoData() {
    else if (code === 45) { c = h < 10 ? 45 : h < 14 ? 2 : 1; cl = c === 45 ? 62 : c === 2 ? 40 : 15; }
    else if (code === 3) cl = 97;
    else if (code === 53) { c = h % 8 < 3 ? 51 : h % 8 < 6 ? 53 : 55; cl = 92; pr = .3; }
-   else if (code === 73) { c = h < 6 ? 71 : h < 16 ? 73 : 75; cl = 95; pr = 1; }
+   else if (code === 75) { c = h < 5 ? 73 : h < 21 ? 75 : 71; cl = 95; pr = c === 75 ? 2 : 1; }
    else if (code === 81) { c = (h / 3 | 0) % 2 ? 81 : 2; cl = c === 81 ? 86 : 50; pr = c === 81 ? 3 : 0; }
    else if (code === 1) cl = 14;
    H.time.push(dt + 'T' + (h < 10 ? '0' : '') + h + ':00'); H.temperature_2m.push(Math.round((lo + (hi - lo) * (.5 + .5 * Math.cos((h - 14.5) / 12 * Math.PI))) * 10) / 10);
    H.weather_code.push(c); H.cloud_cover.push(cl); H.precipitation.push(pr); H.wind_speed_10m.push(p[3] + (h % 5)); H.is_day.push(h >= 6 && h < 18 ? 1 : 0);
+   const T = H.temperature_2m[H.temperature_2m.length - 1], wet = pr > 0;
+   H.apparent_temperature.push(T + (T > 26 ? 3 : T < 8 ? -5 : 0)); H.relative_humidity_2m.push(wet ? 92 : c === 45 ? 97 : Math.round(80 - (T - lo) * 3)); H.uv_index.push(Math.round(Math.max(0, Math.sin((h - 6) / 12 * Math.PI)) * (cl > 80 ? 3 : 10) * 10) / 10);
+   H.precipitation_probability.push(wet ? Math.min(95, 55 + pr * 8 | 0) : cl > 80 ? 20 : 0); H.snowfall.push(c === 75 ? 1.5 : c > 70 && c < 78 ? .7 : 0);
   }
  });
  return j;
@@ -776,14 +827,14 @@ async function load() {
  let have = false;
  if (ca && ca.key === key) { try { have = use(ca.j, ca.at); } catch (err) {} }
  if (!have) S.data = null;
- if (have && Date.now() - ca.at < 6e5) { S.busy = false; ui(); draw(); return; } // bản lưu dưới 10 phút: khỏi gọi lại
+ if (have && Date.now() - ca.at < 6e5 && ca.v === 2) { S.busy = false; ui(); draw(); return; } // bản lưu dưới 10 phút: khỏi gọi lại (bản kiểu cũ thì gọi)
  S.busy = true; ui(); draw();
  try {
   const meta = {}, j = await getJSON(FC + '?latitude=' + ll[0] + '&longitude=' + ll[1] + '&hourly=' + HV + '&daily=' + DV + '&timezone=auto&forecast_days=10', meta);
   if (my !== seq) return;
   const at = Date.now() - meta.age * 1000;
   if (!use(j, at)) throw Error('bad');
-  store.cache = {key, at, j}; save();
+  store.cache = {key, at, j, v: 2}; save();
  } catch (err) { if (my !== seq) return; S.err = err.message; }
  S.busy = false; ui(); draw();
 }
@@ -802,26 +853,45 @@ function scene() {
  if (!S.data) { const n = new Date(); return {h: n.getHours() + n.getMinutes() / 60, sr: 6, ss: 18, cloud: .12, wind: 8, moon: .3, tick: tk, seed: S.seed, lm: lmNow()}; }
  const v = view(), D = v.D, a = fx(D.code[v.i0], D.pr[v.i0]), b = fx(D.code[v.i1], D.pr[v.i1]), o = {h: v.h, sr: v.day.sr, ss: v.day.ss, cloud: (v.cloud == null ? 0 : v.cloud) / 100, wind: v.wind || 0, tick: tk, seed: S.seed, lm: lmNow()};
  for (const k in a) o[k] = lerp(a[k], b[k], v.f);
+ o.cov = lerp(D.cov[v.i0], D.cov[v.i1], v.f); o.top = top; o.bot = bot;
  o.moon = (((Date.parse(v.day.date + 'T12:00Z') / 864e5 + v.h / 24 - 10963.26) / 29.530588853) % 1 + 1) % 1;
  return o;
 }
 
 /* ===== KHUNG VẼ ===== */
 const cv = $('scene'), cx = cv.getContext('2d');
-let W = 0, H = 0, img, buf, frames = 0;
+let W = 0, H = 0, img, out, buf, old, thr, fade = null, frames = 0, sc = 2, top = 0, bot = 0;
+const FADE = 700; // đổi ngày: cảnh cũ tan thành cảnh mới trong 0,7 giây
 function fit() {
  const vw = innerWidth, vh = innerHeight, s = clamp(Math.round(Math.sqrt(vw * vh / 92000)), 2, 12);
- W = Math.ceil(vw / s); H = Math.ceil(vh / s);
+ sc = s; W = Math.ceil(vw / s); H = bot = Math.ceil(vh / s); top = 0;
  cv.width = W; cv.height = H; cv.style.width = W * s + 'px'; cv.style.height = H * s + 'px';
- img = cx.createImageData(W, H); buf = new Uint32Array(img.data.buffer);
+ img = cx.createImageData(W, H); out = new Uint32Array(img.data.buffer); buf = new Uint32Array(W * H); old = new Uint32Array(W * H); fade = null;
+ thr = new Float32Array(W * H); // ngưỡng tan của từng điểm: Bayer 4x4 lồng hai lần (256 mức), phía trên tan trước một chút
+ for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) thr[y * W + x] = (bay(x, y) + (bay(x >> 2, y >> 2) - .5) / 16) * .7 + y / H * .3;
 }
-function draw() { if (!W) return; render(buf, W, H, scene()); cx.putImageData(img, 0, 0); frames++; }
+function show() { // đang đổi ngày thì chọn từng điểm từ cảnh cũ hay mới
+ if (fade) { const p = fade.p; for (let i = 0; i < out.length; i++) out[i] = thr[i] < p ? buf[i] : old[i]; } else out.set(buf);
+ cx.putImageData(img, 0, 0);
+ if (P) tint();
+}
+function draw(keep) { if (!W) return; if (!keep || fade && top < fade.top) fade = null; render(buf, W, H, scene()); show(); frames++; }
+const calm = () => RM.matches || fixTick != null || document.hidden; // đứng yên thì đổi ngay, không tan
 let raf = 0; const t0 = performance.now();
-function frame(now) { raf = 0; const k = Math.floor((now - t0) / 66.667); if (k !== tick) { tick = k; draw(); } loop(); }
+function frame(now) {
+ raf = 0;
+ const k = Math.floor((now - t0) / 66.667), f = fade;
+ if (f) { f.p = (now - f.t) / FADE; if (f.p >= 1) fade = null; }
+ if (slide) { const u = clamp((now - slide.t) / 300, 0, 1), {a, b} = slide; if (u === 1) slide = null; tick = k; setP(lerp(a, b, 1 - (1 - u) ** 3)); }
+ else if (k !== tick) { tick = k; draw(1); } else if (f) show();
+ if (roll) drawRoll(now);
+ loop();
+}
 function loop() { if (!raf && !document.hidden && !RM.matches && fixTick == null) raf = requestAnimationFrame(frame); }
 function still() { cancelAnimationFrame(raf); raf = 0; }
-document.addEventListener('visibilitychange', () => { document.hidden ? still() : loop(); });
-const onRM = () => { if (RM.matches) { still(); tick = 0; draw(); } else loop(); };
+function rest() { still(); endRoll(); if (slide) { const b = slide.b; slide = null; setP(b); } draw(); } // dừng: làm nốt việc dở
+document.addEventListener('visibilitychange', () => { document.hidden ? rest() : loop(); });
+const onRM = () => { if (RM.matches) { tick = 0; rest(); } else loop(); };
 RM.addEventListener ? RM.addEventListener('change', onRM) : RM.addListener(onRM);
 
 /* ===== GIAO DIỆN ===== */
@@ -838,16 +908,36 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 
 // số nhiệt độ lớn: font bitmap 5x7 tự vẽ, mỗi chấm 2x2 điểm, viền tối 1 điểm
 const FONT = {0: '0e11131519110e', 1: '040c040404040e', 2: '0e11010204081f', 3: '1e01010e01011e', 4: '02060a121f0202', 5: '1f101e0101110e', 6: '0608101e11110e', 7: '1f010204080808', 8: '0e11110e11110e', 9: '0e11110f01020c', '-': '0000000e000000', '°': '0c12120c000000', C: '0e11101010110e', F: '1f10101e101010'};
-let tempShown = '';
-function drawTemp(s) {
- const c = $('temp'), k = 3, w = s.length * 12 + 2;
- c.style.width = w * k + 'px'; c.style.height = 16 * k + 'px';
- if (s === tempShown) return; tempShown = s;
- c.width = w; c.height = 16;
+let tempShown = '', roll = null;
+function paint(c, s) { // vẽ chuỗi lên canvas c, mỗi ký tự rộng 12 điểm
+ c.width = s.length * 12 + 2; c.height = 16;
  const g = c.getContext('2d'), dots = [];
  [...s].forEach((ch, i) => { const f = FONT[ch]; if (f) for (let y = 0; y < 7; y++) { const b = parseInt(f.substr(y * 2, 2), 16); for (let x = 0; x < 5; x++) if (b >> (4 - x) & 1) dots.push([1 + i * 12 + x * 2, 1 + y * 2]); } });
  g.fillStyle = '#0a0e1e'; dots.forEach(p => g.fillRect(p[0] - 1, p[1] - 1, 4, 4));
  g.fillStyle = '#fff'; dots.forEach(p => g.fillRect(p[0], p[1], 2, 2));
+ return c;
+}
+function sizeTemp(w) { const c = $('temp'); if (c.width !== w) c.width = w; if (c.height !== 16) c.height = 16; c.style.width = w * 3 + 'px'; c.style.height = '48px'; }
+function endRoll() { if (roll) { roll = null; sizeTemp(tempShown.length * 12 + 2); paint($('temp'), tempShown); } }
+function drawTemp(s, spin) {
+ if (s === tempShown) return;
+ const c = $('temp'), was = tempShown; tempShown = s;
+ if (!spin || calm()) { roll = null; sizeTemp(s.length * 12 + 2); paint(c, s); return; }
+ // chụp số đang hiện (kể cả đang lăn dở), cột nào khác thì lăn; canh lề phải
+ const from = document.createElement('canvas'), to = paint(document.createElement('canvas'), s), n = Math.max((c.width - 2) / 12, s.length), a = was.padStart(n), b = s.padStart(n), busy = roll ? roll.cols.padStart(n) : '';
+ from.width = c.width; from.height = 16; from.getContext('2d').drawImage(c, 0, 0);
+ roll = {t: performance.now(), from, to, n, up: parseInt(s) > parseInt(was) ? 1 : -1, cols: [...b].map((ch, i) => ch !== a[i] || busy[i] === '1' ? '1' : ' ').join('')};
+ sizeTemp(n * 12 + 2); drawRoll(roll.t);
+}
+function drawRoll(now) {
+ const r = roll, c = $('temp'), g = c.getContext('2d'), w = r.n * 12 + 2, u = (now - r.t) / FADE;
+ if (u >= 1) return endRoll();
+ g.clearRect(0, 0, w, 16);
+ for (let i = 0; i < r.n; i++) {
+  const x = i * 12, cw = i === r.n - 1 ? 14 : 12, q = r.cols[i] === '1' ? sstep(0, 1, u * 1.4 - (r.n - 1 - i) * .08) : 1, dy = Math.round(q * 17) * r.up, fx = x - w + r.from.width, tx = x - w + r.to.width;
+  if (q < 1 && fx >= 0) g.drawImage(r.from, fx, Math.max(0, dy), cw, 16 - Math.abs(dy) || 1, x, Math.max(0, -dy), cw, 16 - Math.abs(dy) || 1);
+  const e = dy - 17 * r.up; if (q > 0 && tx >= 0) g.drawImage(r.to, tx, Math.max(0, e), cw, Math.max(1, 16 - Math.abs(e)), x, Math.max(0, -e), cw, Math.max(1, 16 - Math.abs(e)));
+ }
 }
 // biểu tượng thời tiết 16x14 tự vẽ
 const SUN = ['....y....', '.y.....y.', '...yyy...', '..yyyyy..', 'y.yyyyy.y', '..yyyyy..', '...yyy...', '.y.....y.', '....y....'];
@@ -878,26 +968,102 @@ function buildDays() {
   c.setAttribute('aria-hidden', 'true'); icon(c, kind(dy.code));
   t.append(tstr(dy.hi) + '°', el('i', '', tstr(dy.lo) + '°'));
   b.append(el('span', i === today ? 'td' : '', fmtDay(dy.date)), c, t);
-  b.onclick = () => setM(i * 1440 + S.m % 1440, 1);
+  b.onclick = () => goTo(i * 1440 + S.m % 1440, 1);
   box.append(b);
  });
+ buildWeek();
 }
+// ---- bảng tuần và ô chi tiết
+const PIC = { // 11x11, mỗi hàng một số hex 3 chữ, tự vẽ
+ rain: '0200700700f81fc1fc3fe3be3be1fc0f8', snow: '0202aa1740a82aa7ff2aa0a81742aa020', wind: '0000180240043f80007fc0023fa0120c0', feel: '0700880a80880a80880a81741f417c0f8',
+ hum: '0200500500881041042022022021040f8', uv: '02042120203b0f85fd0f8070202421020', rise: '0200702a81240700f81fc1fc0007ff000'
+};
+function buildWeek() {
+ const L = TX[S.lang], n = nDays(), D = S.data.days.slice(0, n), lo = Math.min(...D.map(d => d.lo ?? 99)), sp = Math.max(1, Math.max(...D.map(d => d.hi ?? -99)) - lo), today = S.demo ? 0 : nowPos(S.data).d, at = [...$('wd').children].indexOf(document.activeElement);
+ txt('wkT', n + L.week); $('wd').textContent = '';
+ D.forEach((d, i) => {
+  const b = el('button', 'w'), c = el('canvas'), g = el('b'), f = el('i'), pp = d.pp == null ? '--' : Math.round(d.pp) + '%';
+  b.type = 'button'; c.setAttribute('aria-hidden', 'true'); icon(c, kind(d.code));
+  if (d.lo != null && d.hi != null) { f.style.marginLeft = (d.lo - lo) / sp * 100 + '%'; f.style.width = Math.max(4, (d.hi - d.lo) / sp * 100) + '%'; g.append(f); }
+  b.setAttribute('aria-label', $('days').children[i].getAttribute('aria-label') + ', ' + L.pp + pp);
+  b.append(el('span', i === today ? 'td' : '', fmtDay(d.date)), c, el('small', '', pp), el('span', 'lo', tstr(d.lo) + '°'), g, el('span', '', tstr(d.hi) + '°'));
+  b.onclick = () => goTo(i * 1440 + S.m % 1440, 1);
+  $('wd').append(b);
+ });
+ if (at >= 0) $('wd').children[Math.min(at, n - 1)].focus({preventScroll: true});
+}
+function detail(v) { // thiếu số thì ghi "--". Mưa, tuyết, UV của Open-Meteo tính cho giờ vừa qua nên lấy mốc kế tiếp.
+ const L = TX[S.lang], D = v.D, j = v.i1, hm = h => { const m = Math.round(h * 60); return p2(m / 60 | 0) + ':' + p2(m % 60); }, nf = (x, u, k = 0) => x == null ? '--' : x.toLocaleString(S.lang, {maximumFractionDigits: k}) + u;
+ const lv = (x, cuts, names) => x == null ? '' : names[cuts.filter(c => x >= c).length], at = a => a[v.i0] == null ? null : lerp(a[v.i0], a[v.i1] ?? a[v.i0], v.f);
+ const sn = kind(v.code) === 'snow' || D.sf[j] > 0, F = S.unit === 'F', inch = x => x > 0 && x < .005 ? '<' + nf(.01, ' inch', 2) : nf(x, ' inch', 2), wet = sn ? D.sf[j] : D.pr[j],
+  am = wet == null ? '--' : F ? inch(wet / (sn ? 2.54 : 25.4)) : nf(wet, sn ? ' cm' : ' mm', 1), hu = at(D.hum), uv = D.uv[j] == null ? null : Math.round(D.uv[j]), w = v.wind == null ? null : Math.round(v.wind);
+ const rows = [[sn ? 'snow' : 'rain', nf(D.pp[j], '%'), am === '--' ? '' : am + L.inHour], ['wind', F && w != null ? nf(v.wind / 1.609344, ' mph') : nf(w, ' km/h'), lv(w, [2, 12, 29, 50], L.winds)], ['feel', tstr(at(D.feel)) + '°', L.real + tstr(v.t) + '°'], ['hum', nf(hu, '%'), lv(hu, [40, 60, 80], L.hums)], ['uv', nf(uv, ''), lv(uv, [3, 6, 8, 11], L.uvs)], ['rise', v.day.real ? hm(v.day.sr) : '--', L.set + (v.day.real ? hm(v.day.ss) : '--')]];
+ const box = $('dt');
+ if (!box.children.length) rows.forEach(() => { const d = el('div'), c = el('canvas'); c.width = c.height = 11; c.setAttribute('aria-hidden', 'true'); d.append(c, el('dt'), el('dd')); d.lastChild.append(el('span'), el('small')); box.append(d); });
+ rows.forEach(([k, val, note], i) => {
+  const [c, t, d] = box.children[i].children, set = (n, s) => { if (n.textContent !== s) n.textContent = s; };
+  if (c.dataset.k !== k) { c.dataset.k = k; const g = c.getContext('2d'); g.clearRect(0, 0, 11, 11); g.fillStyle = '#f2ead3'; for (let y = 0; y < 11; y++) { const b = parseInt(PIC[k].substr(y * 3, 3), 16); for (let x = 0; x < 11; x++) if (b >> (10 - x) & 1) g.fillRect(x, y, 1, 1); } }
+  set(t, L[k]); set(d.firstChild, val); set(d.lastChild, note);
+ });
+ txt('dtT', fmtDay(v.day.date, 1).split(',')[0] + L.at + hm(v.h));
+}
+// màu bảng lấy từ bảng màu của cảnh, ghìm độ sáng để chữ luôn rõ
+const lum = c => { const f = c.map(v => (v /= 255) <= .04 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return f[0] * .2126 + f[1] * .7152 + f[2] * .0722; };
+let hue = null, hue0 = null, shown = null, toned = '';
+function tint() { // đang đổi ngày thì màu bảng đi dần theo tranh
+ if (!hue) return;
+ shown = hue.map((c, i) => fade && hue0 ? mix(hue0[i], c, clamp(fade.p, 0, 1)) : c);
+ const css = shown.map(v => 'rgb(' + v.map(Math.round) + ')'), k = css.join();
+ if (k !== toned) { toned = k; css.forEach((v, i) => $('wk').style.setProperty('--p' + i, v)); }
+}
+function tone() {
+ const w = [255, 255, 255];
+ const o = scene(), P = palette(solar(o.h, o.sr, o.ss), o.cloud, o.rain || 0, o.snow || 0, o.fog || 0, o.storm || 0, 0);
+ let c = mix(mix(P[8], P[10], .4), [34, 58, 104], (o.snow || 0) * .7); while (lum(c) > .035) c = c.map(v => v * .94);
+ let a = mix(P[4], w, .25); while (lum(a) < .3) a = mix(a, w, .1);
+ hue = [c, mix(c, w, .1), mix(c, w, .7), a];
+}
+// P = 0 đóng, 1 mở hẳn. Tranh trượt lên, thanh giờ theo mép bảng.
+const foot = document.querySelector('footer');
+let P = 0, slide = null, wkH = 0, topMax = 0, lift = 0;
+function measure() {
+ const vh = innerHeight, see = Math.max(170, Math.round(vh * .42)), y0 = Math.round(H * (W < H ? .56 : .6));
+ wkH = vh - see; topMax = Math.max(0, y0 - Math.round(see / sc * .76)); $('wk').style.height = wkH + 'px';
+ const t = foot.style.transform; foot.style.transform = ''; lift = $('bar').getBoundingClientRect().bottom - see; foot.style.transform = t;
+}
+function setP(p) {
+ if (P === 0 || p === 1) measure();
+ P = p; top = Math.round(p * topMax); bot = Math.min(H, top + Math.ceil((innerHeight - p * wkH) / sc) + 1);
+ const w = $('wk'), was = w.hidden; w.hidden = !p; $('ui').classList.toggle('open', p > 0); cv.style.transform = p ? 'translateY(' + -top * sc + 'px)' : '';
+ w.style.transform = 'translateY(' + (1 - p) * wkH + 'px)'; foot.style.transform = p ? 'translateY(' + -p * lift + 'px)' : '';
+ $('days').style.visibility = $('cr').style.visibility = p === 1 ? 'hidden' : '';
+ if (was !== w.hidden) ui();
+ draw(1);
+}
+function sheet(on, key) {
+ if (!S.data) return;
+ const b = $('wkBtn'); b.setAttribute('aria-expanded', on); b.setAttribute('aria-label', TX[S.lang][on ? 'wkClose' : 'wkOpen']);
+ if (on && !P) $('wk').scrollTop = 0;
+ if (calm()) { slide = null; setP(on ? 1 : 0); } else if (P !== +on) { if (!P) setP(.001); slide = {a: P, b: +on, t: performance.now()}; loop(); } // từ 0 thì bảng ẩn một khung, mất con trỏ
+ if (key) on ? $('wd').querySelector('[aria-pressed=true]')?.focus({preventScroll: true}) : b.focus();
+}
+const opened = () => $('wkBtn').getAttribute('aria-expanded') === 'true';
 function labels() {
  const L = TX[S.lang];
  document.documentElement.lang = S.lang; document.title = L.title;
  txt('tag', L.sample); txt('hint', L.hint); txt('nowBtn', L.now); txt('demoBtn', L.sampleBtn); txt('retryBtn', L.retry); txt('useDemoBtn', L.useSample); txt('msgX', L.close); txt('pkx', L.close);
- txt('qLab', L.cityLab); txt('preLab', L.pre); txt('cr2', L.cr2); txt('langBtn', S.lang === 'vi' ? 'EN' : 'VI');
+ txt('qLab', L.cityLab); txt('preLab', L.pre); txt('cr2', L.cr2); $('cr3').replaceChildren(...[...$('cr').childNodes].map(n => { n = n.cloneNode(true); if (n.id) n.removeAttribute('id'); return n; })); $('wkBtn').setAttribute('aria-label', opened() ? L.wkClose : L.wkOpen); txt('langBtn', S.lang === 'vi' ? 'EN' : 'VI');
  $('q').placeholder = L.cityPh; $('langBtn').setAttribute('aria-label', L.lang); $('langBtn').lang = S.lang === 'vi' ? 'en' : 'vi';
  $('demoBtn').setAttribute('aria-label', L.demo); $('nowBtn').setAttribute('aria-label', L.nowTip);
  $('hr').setAttribute('aria-label', L.hour); $('days').setAttribute('aria-label', L.days); { const k = lmNow(); cv.setAttribute('aria-label', (k ? LMS[k][S.lang === 'vi' ? 'vi' : 'en'] + '. ' : '') + L.scene); }
  const pre = $('pre'); pre.textContent = '';
  PRE.forEach((p, i) => { const b = el('button', 'b', p[S.lang === 'vi' ? 0 : 1]); b.type = 'button'; b.onclick = () => pick({p: i}); pre.append(b); });
 }
-function ui() {
+function ui(spin) {
  const L = TX[S.lang], D = S.data, name = cityName();
  txt('cityName', name); $('cityBtn').setAttribute('aria-label', L.cityBtn + name);
- $('tag').hidden = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo ? 'true' : 'false');
- txt('unitBtn', '°' + S.unit); $('unitBtn').setAttribute('aria-label', L.unit + S.unit);
+ $('tag').hidden = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo);
+ txt('unitBtn', '°' + S.unit); $('unitBtn').setAttribute('aria-label', L.unit + S.unit + (S.unit === 'F' ? ', mph, inch' : ', km/h, mm'));
  txt('pkNote', S.demo ? L.pkDemo : L.pkNote);
  let ts = '--';
  if (D) {
@@ -908,41 +1074,77 @@ function ui() {
   const g = h => (clamp(h, 0, 24) / 24 * 100).toFixed(1) + '%', a = v.day.sr, b = v.day.ss;
   hr.style.setProperty('--g', b - a > .05 ? 'linear-gradient(90deg,#17264f 0 ' + g(a - .6) + ',#f3bd88 0 ' + g(a + .6) + ',#70afe7 0 ' + g(b - .6) + ',#f28657 0 ' + g(b + .6) + ',#17264f 0)' : '#17264f');
   const nm = $('nowm'); nm.hidden = now.d !== v.d; nm.style.left = 'calc(6px + (100% - 12px) * ' + ((now.m - now.d * 1440) / 1435).toFixed(4) + ')';
-  [...$('days').children].forEach((b2, i) => b2.setAttribute('aria-pressed', i === v.d ? 'true' : 'false'));
+  ['days', 'wd'].forEach(q => [...$(q).children].forEach((b2, i) => b2.setAttribute('aria-pressed', i === v.d)));
+  if (P) { detail(v); tone(); }
   $('temp').setAttribute('aria-label', tstr(v.t) + ' ' + L.deg + ' ' + S.unit);
  } else {
+  if (P) { slide = null; $('wkBtn').setAttribute('aria-expanded', 'false'); $('wkBtn').setAttribute('aria-label', L.wkOpen); setP(0); }
   txt('desc', S.busy ? L.loading : L.nodata); txt('when', ''); $('nowm').hidden = true; $('days').textContent = ''; $('temp').setAttribute('aria-label', L.nodata);
  }
- drawTemp(ts); cv.classList.toggle('off', !D);
+ drawTemp(ts, spin); cv.classList.toggle('off', !D);
+ $('upd').hidden = S.demo && P > 0; // bảng mở thì chỗ hẹp, nhãn vàng đã nói là số mẫu
  txt('upd', S.demo ? L.sampleNote : D ? L.updated + ' ' + fmtAt(S.at) + (S.busy ? ' · ' + L.loading : '') : '');
  $('msg').hidden = !S.err;
  if (S.err) txt('msgT', L.err + why(S.err) + (D ? L.keep + fmtAt(S.at) + '.' : L.none));
  $('msgX').hidden = !D;
- $('hint').hidden = !D || !!store.hint || !!S.err || !$('pk').hidden;
+ $('hint').hidden = !D || !!store.hint || !!S.err || !$('pk').hidden || P > 0;
  $('bar').style.visibility = D ? '' : 'hidden';
 }
-function setM(m, user) {
+// đổi sang giờ m; khác ngày thì cảnh tan dần và số lăn. Bấm dồn thì tan tiếp từ đúng khung đang hiện.
+function goTo(m, user) {
+ const same = Math.floor(m / 1440) === Math.floor(S.m / 1440);
+ if (!S.data || fade && m === S.m) return;
+ if (same || calm()) return setM(m, user);
+ old.set(out); hue0 = shown; fade = {t: performance.now(), p: 0, top};
+ setM(m, user, 1); loop();
+}
+function setM(m, user, soft) {
  if (!S.data) return;
- S.m = clamp(Math.round(m / 5) * 5, 0, nDays() * 1440 - 5);
+ S.m = clamp(user ? Math.round(m / 5) * 5 : m, 0, nDays() * 1440 - 5);
  if (user) { S.follow = false; if (!store.hint) { store.hint = 1; save(); } }
- ui(); draw();
+ ui(soft); draw(soft);
 }
 function pick(c) { S.city = c; store.city = c; save(); S.demo = false; S.follow = true; sq++; clearTimeout(stm); $('q').value = ''; $('sug').textContent = ''; closePk(); load(); }
 
 // --- kéo ngang trên tranh: cả bề ngang màn hình là 24 giờ, kéo sang phải là đi tới
-let drag = null;
-cv.addEventListener('pointerdown', ev => { if (ev.button) return; drag = {x: ev.clientX, m: S.m, id: ev.pointerId, on: 0}; try { cv.setPointerCapture(ev.pointerId); } catch (err) {} });
-cv.addEventListener('pointermove', ev => { if (!drag || ev.pointerId !== drag.id) return; const dx = ev.clientX - drag.x; if (!drag.on && Math.abs(dx) < 4) return; drag.on = 1; setM(drag.m + dx / innerWidth * 1440, 1); });
-const endDrag = ev => { if (drag && ev.pointerId === drag.id) drag = null; };
-cv.addEventListener('pointerup', endDrag); cv.addEventListener('pointercancel', endDrag);
-cv.addEventListener('wheel', ev => { if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); setM(S.m + ev.deltaX / innerWidth * 1440, 1); } }, {passive: false});
+// kéo dọc: lên thì mở bảng, xuống thì đóng. Chiều nào rõ trước thì giữ tới khi thả tay.
+let drag = null, ate = 0;
+const vMove = (d, y) => { slide = null; const t = performance.now(); if (t - d.vt > 60) { d.v = (y - d.vy) / (t - d.vt); d.vy = y; d.vt = t; } setP(clamp(d.p - (y - d.y) / wkH, 0, 1)); };
+const vEnd = (d, y) => { const dy = y - d.y, v = performance.now() - d.vt > 120 ? 0 : d.v; sheet(Math.abs(v) > .3 ? v < 0 : Math.abs(dy) > 60 ? dy < 0 : d.p > .5); };
+const grip = (x, y, id) => ({x, y, id, m: S.m, p: P, ax: 0, v: 0, vy: y, vt: performance.now()});
+for (const q of [cv, $('days'), $('grab')]) {
+ q.addEventListener('pointerdown', ev => { ate = 0; if (ev.button || !S.data) return; if (!P) measure(); drag = grip(ev.clientX, ev.clientY, ev.pointerId); if (q === cv) try { cv.setPointerCapture(ev.pointerId); } catch (err) {} });
+ q.addEventListener('pointermove', ev => {
+  if (!drag || ev.pointerId !== drag.id) return;
+  const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y, X = Math.abs(dx), Y = Math.abs(dy);
+  if (!drag.ax) { if (q === cv && X >= 4 && X >= Y) drag.ax = 'x'; else if (Y >= 8 && Y > X) { drag.ax = 'y'; ate = 1; try { q.setPointerCapture(ev.pointerId); } catch (err) {} } else return; }
+  drag.ax === 'x' ? setM(drag.m + dx / innerWidth * 1440, 1) : vMove(drag, ev.clientY);
+ });
+ for (const t of ['pointerup', 'pointercancel']) q.addEventListener(t, ev => { if (!drag || ev.pointerId !== drag.id) return; const d = drag; drag = null; if (d.ax === 'y') vEnd(d, t === 'pointerup' ? ev.clientY : d.vy); });
+}
+$('days').addEventListener('click', ev => { if (ate) { ev.stopPropagation(); ate = 0; } }, true); // vuốt thì không tính là bấm
+// trong bảng thì cuộn; ở đầu bảng mà vuốt xuống thì đóng
+let tch = null;
+$('wk').addEventListener('touchstart', ev => { const t = ev.touches[0]; tch = ev.touches.length > 1 || $('grab').contains(ev.target) || $('wk').scrollTop > 0 ? null : grip(t.clientX, t.clientY); }, {passive: true});
+$('wk').addEventListener('touchmove', ev => {
+ if (!tch) return; const t = ev.touches[0], dy = t.clientY - tch.y;
+ if (!tch.ax) { if (Math.abs(dy) < 4 && Math.abs(t.clientX - tch.x) < 4) return; if (dy <= Math.abs(t.clientX - tch.x)) { tch = null; return; } tch.ax = 'y'; }
+ if (ev.cancelable) ev.preventDefault(); vMove(tch, t.clientY);
+}, {passive: false});
+for (const t of ['touchend', 'touchcancel']) $('wk').addEventListener(t, ev => { const d = tch; tch = null; if (d && d.ax) vEnd(d, ev.changedTouches[0].clientY); });
+$('wkBtn').onclick = () => sheet(!opened());
+cv.addEventListener('wheel', ev => { if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY)) { ev.preventDefault(); setM(S.m + ev.deltaX / innerWidth * 1440, 1); } else if (Math.abs(ev.deltaY) > 15 && !ev.ctrlKey) sheet(ev.deltaY > 0); }, {passive: false});
 $('hr').addEventListener('input', ev => setM(Math.floor(S.m / 1440) * 1440 + +ev.target.value, 1));
 document.addEventListener('keydown', ev => {
  if (ev.key === 'Escape' && !$('pk').hidden) { closePk(); $('cityBtn').focus(); return; }
  if (ev.target.id === 'q' || ev.altKey || ev.ctrlKey || ev.metaKey || !$('pk').hidden) return;
+ if (ev.key === 'Escape' && opened()) return sheet(false, 1);
+ const wb = [...$('wd').children], wi = wb.indexOf(document.activeElement), dn = ev.key === 'ArrowDown';
+ if (wi >= 0 && (dn || ev.key === 'ArrowUp')) { ev.preventDefault(); wb[clamp(wi + (dn ? 1 : -1), 0, wb.length - 1)].focus(); return; }
+ if (ev.key === 'ArrowUp' && ev.target.id !== 'hr' && !opened()) { ev.preventDefault(); return sheet(true, 1); }
  if (ev.key === 'ArrowLeft' || ev.key === 'ArrowRight') { ev.preventDefault(); const r = ev.key === 'ArrowRight'; setM((r ? Math.floor(S.m / 60) + 1 : Math.ceil(S.m / 60) - 1) * 60, 1); }
 });
-$('nowBtn').onclick = () => { if (!S.data) return; S.follow = true; S.m = clamp(nowPos(S.data).m, 0, nDays() * 1440 - 5); ui(); draw(); };
+$('nowBtn').onclick = () => { if (!S.data) return; goTo(clamp(nowPos(S.data).m, 0, nDays() * 1440 - 5)); S.follow = true; };
 $('unitBtn').onclick = () => { S.unit = S.unit === 'C' ? 'F' : 'C'; store.unit = S.unit; save(); if (S.data) buildDays(); ui(); };
 $('langBtn').onclick = () => { S.lang = S.lang === 'vi' ? 'en' : 'vi'; store.lang = S.lang; save(); labels(); if (S.data) buildDays(); ui(); };
 $('demoBtn').onclick = () => { S.demo = !S.demo; S.follow = true; load(); };
@@ -984,7 +1186,7 @@ $('q').addEventListener('input', () => {
 });
 
 /* ===== KHỞI ĐỘNG ===== */
-addEventListener('resize', () => { fit(); if (S.data) S.m = clamp(S.m, 0, nDays() * 1440 - 5); ui(); draw(); });
+addEventListener('resize', () => { fit(); if (S.data) { S.m = clamp(S.m, 0, nDays() * 1440 - 5); buildWeek(); } if (P) { slide = null; const o = opened(); measure(); setP(o ? 1 : 0); } ui(); draw(); });
 setInterval(() => {
  if (document.hidden || !S.data) return;
  if (S.follow) { const n = nowPos(S.data); if (n.d >= 0 && n.m !== S.m) { S.m = clamp(n.m, 0, nDays() * 1440 - 5); ui(); draw(); } }
@@ -995,7 +1197,7 @@ if (/^http/.test(location.protocol)) {
  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.pixelWeather = {lmNear, render, state: S, scene, frames: () => frames, norm, demoData};
+window.pixelWeather = {sheetTo: p => { still(); slide = null; setP(p); }, sheet: () => P, lum, fadeTo: p => { still(); fade.p = p; show(); if (roll) drawRoll(roll.t + p * FADE); }, fading: () => !!fade, rolling: () => !!roll, lmNear, render, state: S, scene, frames: () => frames, norm, demoData};
 fit(); labels(); ui(); draw(); loop(); load();
 })();
 </script>
