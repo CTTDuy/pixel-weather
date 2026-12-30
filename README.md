@@ -21,7 +21,7 @@ A weather page drawn in pixel art. Drag sideways to move through the 24 hours of
 - The whole app is one `index.html`, with no libraries and no outside images or fonts. Forecasts come from [Open-Meteo](https://open-meteo.com/).
 - It never asks for your location. You pick a city.
 - `server/` is an optional small Node API with caching and a rate limit. Run `npm test` for its 23 tests. They need Node 20 or later and make no real network calls.
-- `kiem/thu.mjs` checks the page itself in Chrome: 121 checks with a fake server, covering dragging, city search, lost network and old saved data. You need Chrome or Chromium on macOS or Linux; there is nothing to install. `kiem/doi-ngay.mjs` adds 76 checks for the day change, the week panel and the snow. From the repo folder:
+- `kiem/thu.mjs` checks the page itself in Chrome: 121 checks with a fake server, covering dragging, city search, lost network and old saved data. You need Chrome or Chromium on macOS or Linux; there is nothing to install. `kiem/doi-ngay.mjs` adds 86 checks for the day change, the week panel, the snow and the Back button. From the repo folder:
 
   ```bash
   python3 -m http.server 8460 --bind 127.0.0.1   # leave this running
@@ -47,7 +47,7 @@ To try it, open `index.html`, or add `?demo=1` to the address for sample data wi
 - **Bây giờ**: quay về giờ hiện tại của thành phố đang xem.
 - **Dải ngày** phía dưới: bấm một ngày để xem ngày đó (10 ngày ở màn rộng, 7 ngày ở màn hẹp). Tranh tan dần sang ngày mới trong khoảng 0,7 giây và số nhiệt độ lăn theo; máy bật "giảm chuyển động" thì đổi ngay.
 - **Vuốt lên**, bấm nút mũi tên cạnh **Bây giờ**, hoặc phím mũi tên lên: mở bảng tuần. Mỗi dòng có thứ, hình, khả năng mưa hoặc tuyết, nhiệt độ thấp, thanh nhiệt độ so với cả dải ngày, nhiệt độ cao. Bên dưới (hoặc bên phải ở màn rộng) là các ô của giờ đang chọn: mưa hoặc tuyết, gió, cảm giác như, độ ẩm, UV, giờ mặt trời mọc và lặn. Số nào Open-Meteo không có thì ghi `--`.
-- **Vuốt xuống**, bấm lại nút mũi tên, hoặc phím Esc: đóng bảng. Ở bản APK, nút quay lại của điện thoại cũng đóng bảng. Trong bảng, phím mũi tên lên/xuống đi giữa các ngày, Enter để chọn; trái/phải vẫn đổi giờ. Màu bảng ăn theo cảnh đang hiện.
+- **Vuốt xuống**, bấm lại nút mũi tên, hoặc phím Esc: đóng bảng. Nút quay lại của điện thoại hay trình duyệt cũng đóng bảng. Trong bảng, phím mũi tên lên/xuống đi giữa các ngày, Enter để chọn; trái/phải vẫn đổi giờ. Màu bảng ăn theo cảnh đang hiện.
 - **Tên thành phố** (góc trên trái): bấm để gõ tìm, hoặc chọn một trong sáu thành phố có sẵn. Lần đầu mở là Đà Nẵng.
 - **°C / °F**, **EN / VI**: đổi đơn vị và ngôn ngữ. Chọn °F thì gió hiện mph, mưa và tuyết hiện inch. App nhớ các lựa chọn này trong trình duyệt.
 - Giờ hiển thị luôn là giờ địa phương của thành phố đang xem, có ghi múi giờ (ví dụ GMT+9).
@@ -85,7 +85,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 102.680 byte (khoảng 100 KB; nén gzip còn khoảng 37 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 103.582 byte (khoảng 101 KB; nén gzip còn khoảng 37 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
@@ -133,7 +133,7 @@ node kiem/doi-ngay.mjs
 Chrome nằm chỗ khác thì chỉ đường: `CHROME=/đường/dẫn/tới/chrome node kiem/thu.mjs`. Bài thử mở Chrome không cửa sổ với hồ sơ tạm, không đụng tới Chrome bạn đang dùng.
 
 - `node kiem/thu.mjs`: 121 bài thử tự động, **không gọi mạng thật** (dùng máy chủ giả và chặn Open-Meteo ở tầng mạng).
-- `node kiem/doi-ngay.mjs`: 76 bài thử cho phần đổi ngày, bảng tuần, ô chi tiết, màu bảng và tuyết; in luôn số khung hình đo được. **Không gọi mạng thật.**
+- `node kiem/doi-ngay.mjs`: 86 bài thử cho phần đổi ngày, bảng tuần, ô chi tiết, màu bảng, tuyết và nút quay lại; in luôn số khung hình đo được. **Không gọi mạng thật.**
 - `node kiem/chup.mjs`: chụp lại 25 ảnh trong `shots/` và hai ảnh trong `docs/`, **không gọi mạng thật**: 16 ảnh tranh ở chế độ mẫu (06:00, 12:00, 17:30, 22:00, mưa, dông, sương mù, tuyết; hai cỡ màn) và 9 ảnh giao diện (bảng tuần, bảng chọn thành phố, báo lỗi mạng, tiếng Anh). Đồng hồ trong trang được đóng băng nên chụp lại lúc nào cũng ra đúng ảnh cũ.
 - `node kiem/that.mjs`: thử với dữ liệu thật, **có gọi mạng** đúng ba lần (tìm "London", dự báo London, dự báo Tokyo). Chỉ chạy khi cần.
 - Tham số để ép trạng thái khi thử: `?demo=1&d=<ngày 0-9>&h=<giờ, ví dụ 17.5>&tick=<số khung, tranh đứng yên>&lang=en&u=f`.
@@ -145,5 +145,6 @@ Chrome nằm chỗ khác thì chỉ đường: `CHROME=/đường/dẫn/tới/ch
 - Chưa có trên App Store hay Google Play. Bản APK mới thử trên máy Android 15 giả lập, chưa thử trên máy thật. iPhone chỉ cài qua Safari.
 - Chưa có gió giật, hướng gió, cảnh báo thời tiết.
 - Màn hẹp chỉ hiện 7 ngày đầu.
+- Trên máy tính, mở bảng tuần bằng lăn chuột mà chưa bấm gì khác thì nút quay lại của Chrome rời trang luôn, vì Chrome không tính lăn chuột là thao tác của người dùng. Mở bằng nút mũi tên hoặc chạm thì đóng bảng đúng.
 - Chưa thử trên Safari, Firefox và điện thoại thật; mới thử bằng Chrome trên máy tính ở cỡ 1280x800, 440x956, 390x844, 844x390, 320x568.
 - Dòng "Cập nhật lúc" ghi theo giờ của máy, không theo giờ của thành phố đang xem.

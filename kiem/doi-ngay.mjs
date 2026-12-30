@@ -287,6 +287,29 @@ for (const q of ['', '&lang=en&u=f']) {
   await page.close();
 }
 
+// ================= G. Nút quay lại của điện thoại và trình duyệt =================
+{
+  const page = await open('?demo=1&d=0&h=14'), st = () => page.evaluate("[!document.getElementById('pk').hidden, document.getElementById('wkBtn').getAttribute('aria-expanded') === 'true', history.state?.pw || 0]");
+  const go = async js => { await page.evaluate(js); await sleep(250); return st(); }, tap = id => go(`document.getElementById('${id}').click()`), back = () => go('history.back()');
+  const len = await page.evaluate('history.length');
+  eq('Q1 mở bảng tuần rồi quay lại: bảng đóng, vẫn ở trong app', [await tap('wkBtn'), await back()], [[false, true, 1], [false, false, 0]]);
+  eq('Q2 mở bảng thành phố rồi quay lại: bảng đóng', [await tap('cityBtn'), await back()], [[true, false, 1], [false, false, 0]]);
+  eq('Q3 hai bảng chồng nhau: đóng từng bảng, bảng trên trước', [await tap('wkBtn'), await tap('cityBtn'), await back(), await back()], [[false, true, 1], [true, true, 2], [false, true, 1], [false, false, 0]]);
+  eq('Q4 đóng bằng nút thì không để lại bước thừa', [await tap('wkBtn'), await tap('wkBtn')], [[false, true, 1], [false, false, 0]]);
+  eq('Q5 đóng rồi mở lại ngay lập tức vẫn đúng', [await go("for (let i = 0; i < 5; i++) document.getElementById('wkBtn').click()"), await go("document.getElementById('wkBtn').click(); setTimeout(() => document.getElementById('wkBtn').click())"), await back()], [[false, true, 1], [false, true, 1], [false, false, 0]]);
+  eq('Q6 bấm tới (forward) không mở ra bảng ma', await go('history.forward()'), [false, false, 0]);
+  await tap('wkBtn'); eq('Q7 đổi sang dữ liệu khác làm bảng tự đóng thì lịch sử cũng về đúng', (s => [s[1] ? 1 : 0, s[2]])(await tap('demoBtn')).reduce((a, b) => a === b), true);
+  eq('Q8 mở đóng nhiều lần, lịch sử chỉ dài thêm nhiều nhất hai bước', await page.evaluate('history.length') - len <= 2, true);
+  await page.close();
+  const p2 = await open('?demo=1&d=0&h=14');
+  await p2.evaluate("document.getElementById('wkBtn').click()"); await sleep(300);
+  await p2.send('Page.reload'); await sleep(300); await wait(p2, "document.readyState === 'complete' && window.pixelWeather && !pixelWeather.state.busy"); await sleep(300);
+  eq('Q9 tải lại trang lúc bảng đang mở: bảng đóng, không còn bước thừa', await p2.evaluate("[history.state?.pw || 0, document.getElementById('wk').hidden]"), [0, true]);
+  await p2.evaluate('history.back()').catch(() => {}); await sleep(400);
+  eq('Q10 không mở bảng nào thì quay lại là rời app', await p2.evaluate('location.href'), 'about:blank');
+  await p2.close();
+}
+
 ok('H1 không có lỗi trong console', !errors.length, errors);
 console.log(`\n${pass} dat, ${fail} hong`);
 process.exit(fail ? 1 : 0);

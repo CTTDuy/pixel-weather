@@ -1192,6 +1192,24 @@ setInterval(() => {
  if (S.follow) { const n = nowPos(S.data); if (n.d >= 0 && n.m !== S.m) { S.m = clamp(n.m, 0, nDays() * 1440 - 5); ui(); draw(); } }
  if (!S.demo && !S.busy && !S.err && Date.now() - S.at > 36e5) load(); // mở lâu thì một giờ lấy lại một lần
 }, 30000);
+// nút quay lại của điện thoại hay trình duyệt: mỗi bảng đang mở là một bước lịch sử, lùi một bước thì đóng bảng trên cùng
+let hn = history.state?.pw || 0, hWait = false;
+const layers = () => !$('pk').hidden + opened();
+function hist() {
+ const n = layers(); if (hWait || n === hn) return;
+ if (n < hn) { hWait = true; history.go(n - hn); } // bảng đã đóng bằng cách khác: bỏ bước thừa
+ else while (hn < n) history.pushState({pw: ++hn}, '');
+}
+addEventListener('popstate', ev => {
+ hn = ev.state?.pw || 0;
+ if (hWait) hWait = false;
+ else {
+  if (layers() > hn && !$('pk').hidden) { closePk(); $('cityBtn').focus(); }
+  if (layers() > hn) sheet(false, 1);
+ }
+ hist();
+});
+for (const b of ['cityBtn', 'wkBtn']) new MutationObserver(hist).observe($(b), {attributeFilter: ['aria-expanded']});
 // cài được lên màn hình chính (chỉ khi mở qua http; bấm đúp file thì bỏ qua)
 if (/^http/.test(location.protocol)) {
  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
@@ -1199,6 +1217,7 @@ if (/^http/.test(location.protocol)) {
 }
 window.pixelWeather = {sheetTo: p => { still(); slide = null; setP(p); }, sheet: () => P, lum, fadeTo: p => { still(); fade.p = p; show(); if (roll) drawRoll(roll.t + p * FADE); }, fading: () => !!fade, rolling: () => !!roll, lmNear, render, state: S, scene, frames: () => frames, norm, demoData};
 fit(); labels(); ui(); draw(); loop(); load();
+hist(); // tải lại trang lúc bảng đang mở
 })();
 </script>
 </body>
