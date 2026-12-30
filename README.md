@@ -47,7 +47,7 @@ To try it, open `index.html`, or add `?demo=1` to the address for sample data wi
 - **Bây giờ**: quay về giờ hiện tại của thành phố đang xem.
 - **Dải ngày** phía dưới: bấm một ngày để xem ngày đó (10 ngày ở màn rộng, 7 ngày ở màn hẹp). Tranh tan dần sang ngày mới trong khoảng 0,7 giây và số nhiệt độ lăn theo; máy bật "giảm chuyển động" thì đổi ngay.
 - **Vuốt lên**, bấm nút mũi tên cạnh **Bây giờ**, hoặc phím mũi tên lên: mở bảng tuần. Mỗi dòng có thứ, hình, khả năng mưa hoặc tuyết, nhiệt độ thấp, thanh nhiệt độ so với cả dải ngày, nhiệt độ cao. Bên dưới (hoặc bên phải ở màn rộng) là các ô của giờ đang chọn: mưa hoặc tuyết, gió, cảm giác như, độ ẩm, UV, giờ mặt trời mọc và lặn. Số nào Open-Meteo không có thì ghi `--`.
-- **Vuốt xuống**, bấm lại nút mũi tên, hoặc phím Esc: đóng bảng. Trong bảng, phím mũi tên lên/xuống đi giữa các ngày, Enter để chọn; trái/phải vẫn đổi giờ. Màu bảng ăn theo cảnh đang hiện.
+- **Vuốt xuống**, bấm lại nút mũi tên, hoặc phím Esc: đóng bảng. Ở bản APK, nút quay lại của điện thoại cũng đóng bảng. Trong bảng, phím mũi tên lên/xuống đi giữa các ngày, Enter để chọn; trái/phải vẫn đổi giờ. Màu bảng ăn theo cảnh đang hiện.
 - **Tên thành phố** (góc trên trái): bấm để gõ tìm, hoặc chọn một trong sáu thành phố có sẵn. Lần đầu mở là Đà Nẵng.
 - **°C / °F**, **EN / VI**: đổi đơn vị và ngôn ngữ. Chọn °F thì gió hiện mph, mưa và tuyết hiện inch. App nhớ các lựa chọn này trong trình duyệt.
 - Giờ hiển thị luôn là giờ địa phương của thành phố đang xem, có ghi múi giờ (ví dụ GMT+9).

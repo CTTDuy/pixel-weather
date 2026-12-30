@@ -60,6 +60,14 @@ public class MainActivity extends Activity {
         try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (ActivityNotFoundException e) { /* máy không có trình duyệt */ }
     }
 
+    /** Đang mở bảng tuần hay bảng chọn thành phố thì đóng bảng (như phím Esc), không thì thoát app. */
+    @Override
+    public void onBackPressed() {
+        web.evaluateJavascript("(() => { const on = !document.getElementById('pk').hidden || pixelWeather.sheet() > 0;"
+            + " if (on) document.body.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));"
+            + " return on; })()", on -> { if (!"true".equals(on)) super.onBackPressed(); });
+    }
+
     @Override protected void onPause() { super.onPause(); web.onPause(); }
     @Override protected void onResume() { super.onResume(); web.onResume(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
