@@ -3,13 +3,12 @@
 // Đồng hồ trong trang được đóng băng ở 09:30 để vạch "bây giờ" không trôi, chụp lại lúc nào cũng ra đúng ảnh cũ.
 // Chạy: node kiem/chup.mjs            (chụp hết)
 //       node kiem/chup.mjs 0600 mua   (chỉ chụp các ảnh có tên chứa chữ đã cho)
-// Cần máy chủ tạm đang chạy: python3 -m http.server 8460 --bind 127.0.0.1 --directory ~/pixel-weather
+// Cần máy chủ tạm đang chạy: python3 -m http.server 8460 --bind 127.0.0.1
 import { writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-const { openPage } = await import(join(homedir(), '.claude/skills/motion-designer/scripts/cdp.mjs'));
+import { openPage } from './chrome.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '..', 'shots');

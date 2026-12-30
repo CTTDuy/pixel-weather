@@ -1,13 +1,12 @@
-import {userInfo} from 'node:os';
 // Bài thử tự động cho index.html. KHÔNG gọi mạng thật: fetch bị thay bằng bản giả ngay trong trang,
 // và mọi địa chỉ open-meteo.com còn bị chặn thêm ở tầng mạng của Chrome cho chắc.
 // Chạy: node kiem/thu.mjs        (cần máy chủ tạm ở cổng 8460, xem README)
 import { readFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import { userInfo } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-const { openPage } = await import(join(homedir(), '.claude/skills/motion-designer/scripts/cdp.mjs'));
+import { openPage } from './chrome.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const FILE = join(here, '..', 'index.html');

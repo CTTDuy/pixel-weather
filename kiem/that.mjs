@@ -2,11 +2,10 @@
 //   1. tìm thành phố với chữ "London"   2. dự báo cho London   3. dự báo cho Tokyo
 // Không gửi gì khác. Chạy: node kiem/that.mjs   (cần máy chủ tạm ở cổng 8460)
 import { writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
-const { openPage } = await import(join(homedir(), '.claude/skills/motion-designer/scripts/cdp.mjs'));
+import { openPage } from './chrome.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const shots = join(here, '..', 'shots');
