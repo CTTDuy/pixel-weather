@@ -24,13 +24,11 @@ html,body{height:100%;overflow:hidden;background:#080d24;color:#fff;font:14px/1.
 button,input{font:inherit;color:inherit;border-radius:0}
 .b{pointer-events:auto;min-height:40px;min-width:44px;padding:0 10px;background:#0f1424;color:#f2ead3;border:2px solid #f2ead3;cursor:pointer;text-shadow:none;font-weight:700}
 .b:hover{background:#f2ead3;color:#0f1424}
-.b[aria-pressed=true]{background:#ffd35a;border-color:#ffd35a;color:#0f1424}
 :focus-visible{outline:3px solid #ffd35a;outline-offset:2px;box-shadow:0 0 0 7px #0a0e1e}
 header{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
 #L{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:3px}
 #cityBtn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}
 #cityBtn i{display:inline-block;margin-left:8px;border:5px solid transparent;border-top:6px solid currentColor;border-bottom:0;vertical-align:middle}
-#tag{background:#ffd35a;color:#0f1424;font-weight:700;padding:1px 6px;font-size:12px;text-shadow:none}
 #desc{font-size:17px;font-weight:700;margin-top:2px}
 #when,#upd{font-size:13px}
 #R{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:none}
@@ -102,6 +100,7 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
  #desc{font-size:15px}#when,#upd{font-size:12px}.d i{display:block;margin:0}
  #pk{width:calc(100% - 20px)}
 }
+@media(min-width:360px){#when{white-space:nowrap}}
 @media(max-height:600px){#ui.open #upd{display:none}}
 @media(prefers-reduced-motion:reduce){#hint{animation:none}}
 </style>
@@ -113,7 +112,6 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
  <header>
   <div id="L">
    <button class="b" id="cityBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="pk"><span id="cityName"></span><i aria-hidden="true"></i></button>
-   <span id="tag" hidden></span>
    <p id="desc"></p>
    <p id="when"></p>
    <p id="upd"></p>
@@ -123,7 +121,6 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
    <div id="tools">
     <button class="b" id="unitBtn" type="button"></button>
     <button class="b" id="langBtn" type="button"></button>
-    <button class="b" id="demoBtn" type="button" aria-pressed="false"></button>
    </div>
   </div>
  </header>
@@ -138,7 +135,6 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
  </div>
  <div id="msg" role="alert" hidden><span id="msgT"></span><div>
   <button class="b" id="retryBtn" type="button"></button>
-  <button class="b" id="useDemoBtn" type="button"></button>
   <button class="b" id="msgX" type="button"></button>
  </div></div>
  <footer>
@@ -153,7 +149,7 @@ footer{display:flex;flex-direction:column;gap:3px;width:100%;max-width:980px;mar
    <button class="b" id="wkBtn" type="button" aria-expanded="false" aria-controls="wk"><i aria-hidden="true"></i></button>
   </div>
   <div id="days" role="group"></div>
-  <p id="cr"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0) <span id="cr2"></span></p>
+  <p id="cr"><a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather data by Open-Meteo.com</a> (CC BY 4.0)</p>
  </footer>
  <section id="wk" aria-labelledby="wkT" hidden>
   <div id="grab"><i aria-hidden="true"></i></div>
@@ -696,8 +692,8 @@ function render(buf, W, H, sc) {
 
 /* ===== CHỮ ===== */
 const TX = {
- vi: {title: 'Thời tiết pixel', hint: '<< Kéo ngang để đi qua một ngày >>', now: 'Bây giờ', sample: 'DỮ LIỆU MẪU', sampleCity: 'Vịnh Mẫu', sampleBtn: 'Mẫu', sampleNote: 'Số liệu bịa để xem thử, không phải dự báo thật.', updated: 'Cập nhật lúc', loading: 'Đang tải dự báo...', nodata: 'Chưa có số liệu', err: 'Không lấy được dự báo từ Open-Meteo: ', keep: ' Đang hiện bản đã lưu, cập nhật lúc ', none: ' Chưa có số liệu nào để hiện.', e_offline: 'máy đang mất mạng.', e_timeout: 'chờ quá 12 giây không thấy trả lời.', e_http: 'máy chủ báo lỗi ', e_bad: 'dữ liệu trả về không đọc được.', e_net: 'không kết nối được.', retry: 'Thử lại', useSample: 'Dùng dữ liệu mẫu', close: 'Đóng', cityLab: 'Tìm thành phố', cityPh: 'Gõ tên, ví dụ Huế', pre: 'Thành phố có sẵn', noRes: 'Không thấy thành phố nào tên như vậy.', searching: 'Đang tìm...', searchErr: 'Không tìm được: ', pkNote: 'App chỉ gửi tới Open-Meteo chữ bạn gõ ở ô này và toạ độ thành phố bạn chọn. App không dùng định vị.', pkDemo: 'Đang xem dữ liệu mẫu. Chọn một thành phố thì app sẽ tải dự báo thật.', cityBtn: 'Đổi thành phố, đang xem ', hour: 'Giờ trong ngày', days: 'Dự báo các ngày', unit: 'Đổi đơn vị đo, đang dùng độ ', lang: 'Switch to English', demo: 'Dữ liệu mẫu, không cần mạng', hi: 'cao nhất', lo: 'thấp nhất', deg: 'độ', scene: 'Tranh pixel một vịnh đảo, đổi theo giờ và thời tiết. Kéo ngang để đổi giờ.', cr2: 'Gói miễn phí của Open-Meteo chỉ dành cho mục đích phi thương mại.', unk: 'Không rõ thời tiết', nowTip: 'Quay về giờ hiện tại', wkOpen: 'Mở bảng tuần và chi tiết', wkClose: 'Đóng bảng tuần', week: ' ngày', at: ' lúc ', pp: 'khả năng mưa hoặc tuyết ', rain: 'Mưa', snow: 'Tuyết', inHour: ' trong giờ này', wind: 'Gió', winds: ['Lặng', 'Gió nhẹ', 'Gió vừa', 'Gió mạnh', 'Rất mạnh'], feel: 'Cảm giác như', real: 'Nhiệt độ thật ', hum: 'Độ ẩm', hums: ['Khô', 'Vừa', 'Ẩm', 'Rất ẩm'], uv: 'UV', uvs: ['Thấp', 'Vừa', 'Cao', 'Rất cao', 'Cực cao'], rise: 'Mặt trời mọc', set: 'Lặn '},
- en: {title: 'Pixel weather', hint: '<< Drag sideways to move through a day >>', now: 'Now', sample: 'SAMPLE DATA', sampleCity: 'Sample Bay', sampleBtn: 'Demo', sampleNote: 'Made-up numbers for a preview, not a real forecast.', updated: 'Updated at', loading: 'Loading forecast...', nodata: 'No data yet', err: 'Could not get the forecast from Open-Meteo: ', keep: ' Showing the saved copy, updated at ', none: ' There is no data to show yet.', e_offline: 'this device is offline.', e_timeout: 'no answer after 12 seconds.', e_http: 'the server returned error ', e_bad: 'the data could not be read.', e_net: 'could not connect.', retry: 'Try again', useSample: 'Use sample data', close: 'Close', cityLab: 'Find a city', cityPh: 'Type a name, e.g. Hue', pre: 'Ready-made cities', noRes: 'No city found with that name.', searching: 'Searching...', searchErr: 'Search failed: ', pkNote: 'The app only sends Open-Meteo the text you type here and the coordinates of the city you pick. It does not use your location.', pkDemo: 'You are viewing sample data. Pick a city and the app will load a real forecast.', cityBtn: 'Change city, now showing ', hour: 'Hour of the day', days: 'Daily forecast', unit: 'Change units, now using degrees ', lang: 'Chuyển sang tiếng Việt', demo: 'Sample data, no network needed', hi: 'high', lo: 'low', deg: 'degrees', scene: 'Pixel art of a bay with islands that changes with the hour and the weather. Drag sideways to change the hour.', cr2: 'The free Open-Meteo plan is for non-commercial use only.', unk: 'Unknown weather', nowTip: 'Back to the current time', wkOpen: 'Open the week and details', wkClose: 'Close the week', week: ' days', at: ' at ', pp: 'chance of rain or snow ', rain: 'Rain', snow: 'Snow', inHour: ' this hour', wind: 'Wind', winds: ['Calm', 'Light', 'Moderate', 'Strong', 'Very strong'], feel: 'Feels like', real: 'Actual ', hum: 'Humidity', hums: ['Dry', 'Medium', 'Humid', 'Very humid'], uv: 'UV', uvs: ['Low', 'Moderate', 'High', 'Very high', 'Extreme'], rise: 'Sunrise', set: 'Sets '}
+ vi: {title: 'Thời tiết pixel', hint: '<< Kéo ngang để đi qua một ngày >>', now: 'Bây giờ', updated: 'Cập nhật lúc', loading: 'Đang tải dự báo...', nodata: 'Chưa có số liệu', err: 'Không lấy được dự báo từ Open-Meteo: ', keep: ' Đang hiện bản đã lưu, cập nhật lúc ', none: ' Chưa có số liệu nào để hiện. Kiểm tra mạng hoặc đợi một lát, rồi bấm Thử lại.', e_offline: 'máy đang mất mạng.', e_timeout: 'chờ quá 12 giây không thấy trả lời.', e_http: 'máy chủ báo lỗi ', e_bad: 'dữ liệu trả về không đọc được.', e_net: 'không kết nối được.', retry: 'Thử lại', close: 'Đóng', cityLab: 'Tìm thành phố', cityPh: 'Gõ tên, ví dụ Huế', pre: 'Thành phố có sẵn', noRes: 'Không thấy thành phố nào tên như vậy.', searching: 'Đang tìm...', searchErr: 'Không tìm được: ', pkNote: 'App chỉ gửi tới Open-Meteo chữ bạn gõ ở ô này và toạ độ thành phố bạn chọn. App không dùng định vị.', cityBtn: 'Đổi thành phố, đang xem ', hour: 'Giờ trong ngày', days: 'Dự báo các ngày', unit: 'Đổi đơn vị đo, đang dùng độ ', lang: 'Switch to English', hi: 'cao nhất', lo: 'thấp nhất', deg: 'độ', scene: 'Tranh pixel một vịnh đảo, đổi theo giờ và thời tiết. Kéo ngang để đổi giờ.', unk: 'Không rõ thời tiết', nowTip: 'Quay về giờ hiện tại', wkOpen: 'Mở bảng tuần và chi tiết', wkClose: 'Đóng bảng tuần', week: ' ngày', at: ' lúc ', pp: 'khả năng mưa hoặc tuyết ', rain: 'Mưa', snow: 'Tuyết', inHour: ' trong giờ này', wind: 'Gió', winds: ['Lặng', 'Gió nhẹ', 'Gió vừa', 'Gió mạnh', 'Rất mạnh'], feel: 'Cảm giác như', real: 'Nhiệt độ thật ', hum: 'Độ ẩm', hums: ['Khô', 'Vừa', 'Ẩm', 'Rất ẩm'], uv: 'UV', uvs: ['Thấp', 'Vừa', 'Cao', 'Rất cao', 'Cực cao'], rise: 'Mặt trời mọc', set: 'Lặn '},
+ en: {title: 'Pixel weather', hint: '<< Drag sideways to move through a day >>', now: 'Now', updated: 'Updated at', loading: 'Loading forecast...', nodata: 'No data yet', err: 'Could not get the forecast from Open-Meteo: ', keep: ' Showing the saved copy, updated at ', none: ' There is no data to show yet. Check your connection or wait a moment, then press Try again.', e_offline: 'this device is offline.', e_timeout: 'no answer after 12 seconds.', e_http: 'the server returned error ', e_bad: 'the data could not be read.', e_net: 'could not connect.', retry: 'Try again', close: 'Close', cityLab: 'Find a city', cityPh: 'Type a name, e.g. Hue', pre: 'Ready-made cities', noRes: 'No city found with that name.', searching: 'Searching...', searchErr: 'Search failed: ', pkNote: 'The app only sends Open-Meteo the text you type here and the coordinates of the city you pick. It does not use your location.', cityBtn: 'Change city, now showing ', hour: 'Hour of the day', days: 'Daily forecast', unit: 'Change units, now using degrees ', lang: 'Chuyển sang tiếng Việt', hi: 'high', lo: 'low', deg: 'degrees', scene: 'Pixel art of a bay with islands that changes with the hour and the weather. Drag sideways to change the hour.', unk: 'Unknown weather', nowTip: 'Back to the current time', wkOpen: 'Open the week and details', wkClose: 'Close the week', week: ' days', at: ' at ', pp: 'chance of rain or snow ', rain: 'Rain', snow: 'Snow', inHour: ' this hour', wind: 'Wind', winds: ['Calm', 'Light', 'Moderate', 'Strong', 'Very strong'], feel: 'Feels like', real: 'Actual ', hum: 'Humidity', hums: ['Dry', 'Medium', 'Humid', 'Very humid'], uv: 'UV', uvs: ['Low', 'Moderate', 'High', 'Very high', 'Extreme'], rise: 'Sunrise', set: 'Sets '}
 };
 const WMO = {0: ['Trời quang', 'Clear sky'], 1: ['Ít mây', 'Mainly clear'], 2: ['Mây rải rác', 'Partly cloudy'], 3: ['U ám', 'Overcast'], 45: ['Sương mù', 'Fog'], 48: ['Sương mù đóng băng', 'Rime fog'], 51: ['Mưa phùn nhẹ', 'Light drizzle'], 53: ['Mưa phùn', 'Drizzle'], 55: ['Mưa phùn dày', 'Dense drizzle'], 56: ['Mưa phùn băng giá nhẹ', 'Light freezing drizzle'], 57: ['Mưa phùn băng giá dày', 'Dense freezing drizzle'], 61: ['Mưa nhẹ', 'Slight rain'], 63: ['Mưa vừa', 'Moderate rain'], 65: ['Mưa to', 'Heavy rain'], 66: ['Mưa băng giá nhẹ', 'Light freezing rain'], 67: ['Mưa băng giá to', 'Heavy freezing rain'], 71: ['Tuyết rơi nhẹ', 'Slight snowfall'], 73: ['Tuyết rơi vừa', 'Moderate snowfall'], 75: ['Tuyết rơi dày', 'Heavy snowfall'], 77: ['Hạt tuyết', 'Snow grains'], 80: ['Mưa rào nhẹ', 'Slight rain showers'], 81: ['Mưa rào', 'Rain showers'], 82: ['Mưa rào rất to', 'Violent rain showers'], 85: ['Mưa tuyết nhẹ', 'Slight snow showers'], 86: ['Mưa tuyết to', 'Heavy snow showers'], 95: ['Dông', 'Thunderstorm'], 96: ['Dông kèm mưa đá nhẹ', 'Thunderstorm with slight hail'], 99: ['Dông kèm mưa đá to', 'Thunderstorm with heavy hail']};
 // nhóm thời tiết theo khoảng mã WMO; mã lạ thì coi là mây
@@ -726,7 +722,7 @@ const save = () => { try { localStorage.setItem(SK, JSON.stringify(store)); } ca
 const okCity = c => c && (c.p != null ? !!PRE[c.p] : typeof c.name === 'string' && isFinite(c.lat) && isFinite(c.lon));
 const S = {
  lang: (qs.get('lang') || store.lang) === 'en' ? 'en' : 'vi', unit: String(qs.get('u') || store.unit).toUpperCase() === 'F' ? 'F' : 'C',
- city: okCity(store.city) ? store.city : {p: 1}, demo: qs.get('demo') === '1', data: null, at: 0, m: 720, follow: true, err: '', busy: false, seed: 7
+ city: okCity(store.city) ? store.city : {p: 1}, data: null, at: 0, m: 720, follow: true, err: '', busy: false, seed: 7
 };
 const num = (a, i) => a && a[i] != null && isFinite(a[i]) ? +a[i] : null;
 
@@ -756,38 +752,8 @@ function norm(j) {
  return D;
 }
 
-// dữ liệu mẫu: cùng khuôn với câu trả lời thật, mỗi ngày một kiểu thời tiết
-function demoData() {
- const lists = v => Object.fromEntries(['time', ...v.split(',')].map(k => [k, []]));
- const plan = [[0, 31, 24, 8], [2, 31, 25, 12], [63, 27, 23, 22], [95, 29, 24, 38], [45, 27, 21, 4], [75, 1, -4, 16], [53, 25, 21, 9], [3, 27, 22, 14], [81, 29, 24, 20], [1, 32, 25, 30]];
- const j = {utc_offset_seconds: 25200, hourly: lists(HV), daily: lists(DV)};
- plan.forEach((p, d) => {
-  const dt = new Date(Date.UTC(2026, 3, 22 + d)).toISOString().slice(0, 10), code = p[0], hi = p[1], lo = p[2], H = j.hourly, Dy = j.daily;
-  Dy.time.push(dt); Dy.weather_code.push(code); Dy.temperature_2m_max.push(hi); Dy.temperature_2m_min.push(lo); Dy.sunrise.push(dt + 'T05:42'); Dy.sunset.push(dt + 'T17:48'); Dy.precipitation_probability_max.push({0: 0, 1: 5, 2: 10, 3: 20, 45: 10, 53: 60, 63: 90, 75: 95, 81: 80, 95: 85}[code]);
-  for (let h = 0; h < 24; h++) {
-   let c = code, cl = 13, pr = 0;
-   if (code === 2) { c = h < 7 || h > 19 ? 1 : 2; cl = c === 1 ? 18 : 45; }
-   else if (code === 63) { c = h < 8 ? 3 : h < 11 ? 61 : h < 17 ? 63 : h < 21 ? 61 : 3; cl = 96; pr = c === 63 ? 4.2 : c === 61 ? 1.1 : 0; }
-   else if (code === 95) { c = h < 9 ? 2 : h < 13 ? 3 : h < 21 ? 95 : 61; cl = c === 2 ? 55 : 100; pr = c === 95 ? 11 : c === 61 ? 1.5 : 0; }
-   else if (code === 45) { c = h < 10 ? 45 : h < 14 ? 2 : 1; cl = c === 45 ? 62 : c === 2 ? 40 : 15; }
-   else if (code === 3) cl = 97;
-   else if (code === 53) { c = h % 8 < 3 ? 51 : h % 8 < 6 ? 53 : 55; cl = 92; pr = .3; }
-   else if (code === 75) { c = h < 5 ? 73 : h < 21 ? 75 : 71; cl = 95; pr = c === 75 ? 2 : 1; }
-   else if (code === 81) { c = (h / 3 | 0) % 2 ? 81 : 2; cl = c === 81 ? 86 : 50; pr = c === 81 ? 3 : 0; }
-   else if (code === 1) cl = 14;
-   H.time.push(dt + 'T' + (h < 10 ? '0' : '') + h + ':00'); H.temperature_2m.push(Math.round((lo + (hi - lo) * (.5 + .5 * Math.cos((h - 14.5) / 12 * Math.PI))) * 10) / 10);
-   H.weather_code.push(c); H.cloud_cover.push(cl); H.precipitation.push(pr); H.wind_speed_10m.push(p[3] + (h % 5)); H.is_day.push(h >= 6 && h < 18 ? 1 : 0);
-   const T = H.temperature_2m[H.temperature_2m.length - 1], wet = pr > 0;
-   H.apparent_temperature.push(T + (T > 26 ? 3 : T < 8 ? -5 : 0)); H.relative_humidity_2m.push(wet ? 92 : c === 45 ? 97 : Math.round(80 - (T - lo) * 3)); H.uv_index.push(Math.round(Math.max(0, Math.sin((h - 6) / 12 * Math.PI)) * (cl > 80 ? 3 : 10) * 10) / 10);
-   H.precipitation_probability.push(wet ? Math.min(95, 55 + pr * 8 | 0) : cl > 80 ? 20 : 0); H.snowfall.push(c === 75 ? 1.5 : c > 70 && c < 78 ? .7 : 0);
-  }
- });
- return j;
-}
-
 // "bây giờ" theo đồng hồ của thành phố: cộng độ lệch múi giờ rồi đọc bằng hàm UTC
 function nowPos(D) {
- if (S.demo) { const n = new Date(); return {d: 0, m: n.getHours() * 60 + n.getMinutes()}; }
  const n = new Date(Date.now() + D.off * 1000), ds = n.toISOString().slice(0, 10), d = D.days.findIndex(x => x.date === ds);
  return {d, m: d * 1440 + n.getUTCHours() * 60 + n.getUTCMinutes()};
 }
@@ -821,7 +787,6 @@ const coords = () => { const c = S.city; return c.p != null ? [PRE[c.p][2], PRE[
 let seq = 0;
 async function load() {
  const my = ++seq; S.err = '';
- if (S.demo) { S.seed = 7; S.busy = false; use(demoData(), 0); ui(); draw(); return; }
  const ll = coords(), key = ll[0] + ',' + ll[1], ca = store.cache;
  S.seed = (Math.round(ll[0] * 100) * 7919 + Math.round(ll[1] * 100) * 104729 >>> 0) % 9973 + 1;
  let have = false;
@@ -847,7 +812,7 @@ function view() {
  const L = a => a[i0] == null ? null : lerp(a[i0], a[i1] == null ? a[i0] : a[i1], f);
  return {D, d, h, day: D.days[d], i0, i1, f, t: L(D.t), cloud: L(D.cloud), wind: L(D.wind), code: D.code[i0]};
 }
-const lmNow = () => { const f = qs.get('lm'); if (f && Object.hasOwn(LMS, f)) return f; return S.demo ? '' : lmNear(...coords()); };
+const lmNow = () => { const f = qs.get('lm'); if (f && Object.hasOwn(LMS, f)) return f; return lmNear(...coords()); };
 function scene() {
  const tk = fixTick != null ? fixTick : tick;
  if (!S.data) { const n = new Date(); return {h: n.getHours() + n.getMinutes() / 60, sr: 6, ss: 18, cloud: .12, wind: 8, moon: .3, tick: tk, seed: S.seed, lm: lmNow()}; }
@@ -902,7 +867,7 @@ const fmtAt = ms => { const d = new Date(ms); return p2(d.getHours()) + ':' + p2
 const fmtDay = (date, long) => new Intl.DateTimeFormat(S.lang === 'vi' ? 'vi' : 'en-GB', long ? {weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'UTC'} : {weekday: 'short', timeZone: 'UTC'}).format(new Date(date + 'T12:00Z'));
 const gmt = off => { const a = Math.abs(off), m = Math.round(a / 60) % 60; return 'GMT' + (off < 0 ? '-' : '+') + Math.floor(a / 3600) + (m ? ':' + p2(m) : ''); };
 const wtext = c => { const w = WMO[c] || WMO[GROUP[kind(c)]]; return w ? w[S.lang === 'vi' ? 0 : 1] : TX[S.lang].unk; };
-const cityName = () => S.demo ? TX[S.lang].sampleCity : S.city.p != null ? PRE[S.city.p][S.lang === 'vi' ? 0 : 1] : S.city.name;
+const cityName = () => S.city.p != null ? PRE[S.city.p][S.lang === 'vi' ? 0 : 1] : S.city.name;
 const txt = (id, s) => { const el = $(id); if (el.textContent !== s) el.textContent = s; };
 const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
 
@@ -959,7 +924,7 @@ function icon(c, k) {
  }
 }
 function buildDays() {
- const box = $('days'), L = TX[S.lang], today = S.demo ? 0 : nowPos(S.data).d;
+ const box = $('days'), L = TX[S.lang], today = nowPos(S.data).d;
  box.textContent = '';
  S.data.days.forEach((dy, i) => {
   const b = el('button', 'd'), c = el('canvas'), t = el('span');
@@ -979,7 +944,7 @@ const PIC = { // 11x11, mỗi hàng một số hex 3 chữ, tự vẽ
  hum: '0200500500881041042022022021040f8', uv: '02042120203b0f85fd0f8070202421020', rise: '0200702a81240700f81fc1fc0007ff000'
 };
 function buildWeek() {
- const L = TX[S.lang], n = nDays(), D = S.data.days.slice(0, n), lo = Math.min(...D.map(d => d.lo ?? 99)), sp = Math.max(1, Math.max(...D.map(d => d.hi ?? -99)) - lo), today = S.demo ? 0 : nowPos(S.data).d, at = [...$('wd').children].indexOf(document.activeElement);
+ const L = TX[S.lang], n = nDays(), D = S.data.days.slice(0, n), lo = Math.min(...D.map(d => d.lo ?? 99)), sp = Math.max(1, Math.max(...D.map(d => d.hi ?? -99)) - lo), today = nowPos(S.data).d, at = [...$('wd').children].indexOf(document.activeElement);
  txt('wkT', n + L.week); $('wd').textContent = '';
  D.forEach((d, i) => {
   const b = el('button', 'w'), c = el('canvas'), g = el('b'), f = el('i'), pp = d.pp == null ? '--' : Math.round(d.pp) + '%';
@@ -1051,10 +1016,10 @@ const opened = () => $('wkBtn').getAttribute('aria-expanded') === 'true';
 function labels() {
  const L = TX[S.lang];
  document.documentElement.lang = S.lang; document.title = L.title;
- txt('tag', L.sample); txt('hint', L.hint); txt('nowBtn', L.now); txt('demoBtn', L.sampleBtn); txt('retryBtn', L.retry); txt('useDemoBtn', L.useSample); txt('msgX', L.close); txt('pkx', L.close);
- txt('qLab', L.cityLab); txt('preLab', L.pre); txt('cr2', L.cr2); $('cr3').replaceChildren(...[...$('cr').childNodes].map(n => { n = n.cloneNode(true); if (n.id) n.removeAttribute('id'); return n; })); $('wkBtn').setAttribute('aria-label', opened() ? L.wkClose : L.wkOpen); txt('langBtn', S.lang === 'vi' ? 'EN' : 'VI');
+ txt('hint', L.hint); txt('nowBtn', L.now); txt('retryBtn', L.retry); txt('msgX', L.close); txt('pkx', L.close);
+ txt('qLab', L.cityLab); txt('preLab', L.pre); $('cr3').replaceChildren(...$('cr').cloneNode(true).childNodes); $('wkBtn').setAttribute('aria-label', opened() ? L.wkClose : L.wkOpen); txt('langBtn', S.lang === 'vi' ? 'EN' : 'VI');
  $('q').placeholder = L.cityPh; $('langBtn').setAttribute('aria-label', L.lang); $('langBtn').lang = S.lang === 'vi' ? 'en' : 'vi';
- $('demoBtn').setAttribute('aria-label', L.demo); $('nowBtn').setAttribute('aria-label', L.nowTip);
+ $('nowBtn').setAttribute('aria-label', L.nowTip);
  $('hr').setAttribute('aria-label', L.hour); $('days').setAttribute('aria-label', L.days); { const k = lmNow(); cv.setAttribute('aria-label', (k ? LMS[k][S.lang === 'vi' ? 'vi' : 'en'] + '. ' : '') + L.scene); }
  const pre = $('pre'); pre.textContent = '';
  PRE.forEach((p, i) => { const b = el('button', 'b', p[S.lang === 'vi' ? 0 : 1]); b.type = 'button'; b.onclick = () => pick({p: i}); pre.append(b); });
@@ -1062,14 +1027,13 @@ function labels() {
 function ui(spin) {
  const L = TX[S.lang], D = S.data, name = cityName();
  txt('cityName', name); $('cityBtn').setAttribute('aria-label', L.cityBtn + name);
- $('tag').hidden = !S.demo; $('demoBtn').setAttribute('aria-pressed', S.demo);
  txt('unitBtn', '°' + S.unit); $('unitBtn').setAttribute('aria-label', L.unit + S.unit + (S.unit === 'F' ? ', mph, inch' : ', km/h, mm'));
- txt('pkNote', S.demo ? L.pkDemo : L.pkNote);
+ txt('pkNote', L.pkNote);
  let ts = '--';
  if (D) {
   const v = view(), hh = p2(Math.floor(v.h)) + ':' + p2(Math.round((v.h % 1) * 60)), now = nowPos(D);
   ts = tstr(v.t) + '°' + S.unit;
-  txt('desc', wtext(v.code)); txt('when', fmtDay(v.day.date, 1) + ' · ' + hh + (S.demo ? '' : ' (' + gmt(D.off) + ')'));
+  txt('desc', wtext(v.code)); txt('when', fmtDay(v.day.date, 1) + ' · ' + hh + ' (' + gmt(D.off) + ')');
   const hr = $('hr'); hr.value = S.m - v.d * 1440; hr.setAttribute('aria-valuetext', hh + ', ' + tstr(v.t) + ' ' + L.deg + ' ' + S.unit + ', ' + wtext(v.code));
   const g = h => (clamp(h, 0, 24) / 24 * 100).toFixed(1) + '%', a = v.day.sr, b = v.day.ss;
   hr.style.setProperty('--g', b - a > .05 ? 'linear-gradient(90deg,#17264f 0 ' + g(a - .6) + ',#f3bd88 0 ' + g(a + .6) + ',#70afe7 0 ' + g(b - .6) + ',#f28657 0 ' + g(b + .6) + ',#17264f 0)' : '#17264f');
@@ -1082,8 +1046,7 @@ function ui(spin) {
   txt('desc', S.busy ? L.loading : L.nodata); txt('when', ''); $('nowm').hidden = true; $('days').textContent = ''; $('temp').setAttribute('aria-label', L.nodata);
  }
  drawTemp(ts, spin); cv.classList.toggle('off', !D);
- $('upd').hidden = S.demo && P > 0; // bảng mở thì chỗ hẹp, nhãn vàng đã nói là số mẫu
- txt('upd', S.demo ? L.sampleNote : D ? L.updated + ' ' + fmtAt(S.at) + (S.busy ? ' · ' + L.loading : '') : '');
+ txt('upd', D ? L.updated + ' ' + fmtAt(S.at) + (S.busy ? ' · ' + L.loading : '') : '');
  $('msg').hidden = !S.err;
  if (S.err) txt('msgT', L.err + why(S.err) + (D ? L.keep + fmtAt(S.at) + '.' : L.none));
  $('msgX').hidden = !D;
@@ -1104,7 +1067,7 @@ function setM(m, user, soft) {
  if (user) { S.follow = false; if (!store.hint) { store.hint = 1; save(); } }
  ui(soft); draw(soft);
 }
-function pick(c) { S.city = c; store.city = c; save(); S.demo = false; S.follow = true; sq++; clearTimeout(stm); $('q').value = ''; $('sug').textContent = ''; closePk(); load(); }
+function pick(c) { S.city = c; store.city = c; save(); S.follow = true; sq++; clearTimeout(stm); $('q').value = ''; $('sug').textContent = ''; closePk(); load(); }
 
 // --- kéo ngang trên tranh: cả bề ngang màn hình là 24 giờ, kéo sang phải là đi tới
 // kéo dọc: lên thì mở bảng, xuống thì đóng. Chiều nào rõ trước thì giữ tới khi thả tay.
@@ -1147,9 +1110,7 @@ document.addEventListener('keydown', ev => {
 $('nowBtn').onclick = () => { if (!S.data) return; goTo(clamp(nowPos(S.data).m, 0, nDays() * 1440 - 5)); S.follow = true; };
 $('unitBtn').onclick = () => { S.unit = S.unit === 'C' ? 'F' : 'C'; store.unit = S.unit; save(); if (S.data) buildDays(); ui(); };
 $('langBtn').onclick = () => { S.lang = S.lang === 'vi' ? 'en' : 'vi'; store.lang = S.lang; save(); labels(); if (S.data) buildDays(); ui(); };
-$('demoBtn').onclick = () => { S.demo = !S.demo; S.follow = true; load(); };
 $('retryBtn').onclick = () => load();
-$('useDemoBtn').onclick = () => { S.demo = true; S.follow = true; load(); };
 $('msgX').onclick = () => { S.err = ''; ui(); };
 
 // --- chọn thành phố
@@ -1190,7 +1151,7 @@ addEventListener('resize', () => { fit(); if (S.data) { S.m = clamp(S.m, 0, nDay
 setInterval(() => {
  if (document.hidden || !S.data) return;
  if (S.follow) { const n = nowPos(S.data); if (n.d >= 0 && n.m !== S.m) { S.m = clamp(n.m, 0, nDays() * 1440 - 5); ui(); draw(); } }
- if (!S.demo && !S.busy && !S.err && Date.now() - S.at > 36e5) load(); // mở lâu thì một giờ lấy lại một lần
+ if (!S.busy && !S.err && Date.now() - S.at > 36e5) load(); // mở lâu thì một giờ lấy lại một lần
 }, 30000);
 // nút quay lại của điện thoại hay trình duyệt: mỗi bảng đang mở là một bước lịch sử, lùi một bước thì đóng bảng trên cùng
 let hn = history.state?.pw || 0, hWait = false;
@@ -1215,7 +1176,7 @@ if (/^http/.test(location.protocol)) {
  const l = document.createElement('link'); l.rel = 'manifest'; l.href = 'manifest.webmanifest'; document.head.append(l);
  if (navigator.serviceWorker) navigator.serviceWorker.register('sw.js').catch(() => {});
 }
-window.pixelWeather = {sheetTo: p => { still(); slide = null; setP(p); }, sheet: () => P, lum, fadeTo: p => { still(); fade.p = p; show(); if (roll) drawRoll(roll.t + p * FADE); }, fading: () => !!fade, rolling: () => !!roll, lmNear, render, state: S, scene, frames: () => frames, norm, demoData};
+window.pixelWeather = {sheetTo: p => { still(); slide = null; setP(p); }, sheet: () => P, lum, fadeTo: p => { still(); fade.p = p; show(); if (roll) drawRoll(roll.t + p * FADE); }, fading: () => !!fade, rolling: () => !!roll, lmNear, render, state: S, scene, frames: () => frames, norm};
 fit(); labels(); ui(); draw(); loop(); load();
 hist(); // tải lại trang lúc bảng đang mở
 })();

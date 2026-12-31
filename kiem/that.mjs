@@ -13,9 +13,10 @@ const BASE = process.env.PW_URL || 'http://127.0.0.1:8460/index.html';
 let pass = 0, fail = 0;
 const ok = (name, cond, extra = '') => { cond ? pass++ : fail++; console.log((cond ? 'DAT   ' : 'HONG  ') + name + (cond ? '' : '  -> ' + extra)); };
 
-// ghi lại mọi lời gọi fetch và câu trả lời, rồi vẫn gọi fetch thật
-const LOG = `(() => { const real = window.fetch.bind(window); window.__log = [];
-  window.fetch = async (u, o) => { const e = {url: String(u)}; window.__log.push(e); const r = await real(u, o); e.status = r.status; try { e.json = await r.clone().json(); } catch (x) {} return r; }; })();`;
+// ghi lại mọi lời gọi fetch và câu trả lời, rồi vẫn gọi fetch thật. Riêng lời gọi Đà Nẵng mà trang tự gửi lúc mới mở
+// thì giữ lại trong máy, coi như mất mạng, để cả bài chỉ tốn đúng ba yêu cầu.
+const LOG = `(() => { const real = window.fetch.bind(window); window.__log = []; window.__held = [];
+  window.fetch = async (u, o) => { if (String(u).includes('/forecast?latitude=16.05&longitude=108.2&')) { window.__held.push(String(u)); throw new TypeError('held'); } const e = {url: String(u)}; window.__log.push(e); const r = await real(u, o); e.status = r.status; try { e.json = await r.clone().json(); } catch (x) {} return r; }; })();`;
 
 const waitFor = async (page, expr, ms = 20000) => { const end = Date.now() + ms; for (;;) { try { if (await page.evaluate(`!!(${expr})`)) return true; } catch {} if (Date.now() > end) return false; await sleep(50); } };
 const T = (page, id) => page.evaluate(`document.getElementById(${JSON.stringify(id)}).textContent`);
@@ -61,16 +62,16 @@ async function check(page, name, tz, gmt, lat, lon) {
   const labF = await page.evaluate("document.getElementById('temp').getAttribute('aria-label')");
   ok(`${name}: đổi sang °F hiện "${labF}" (từ ${expC.toFixed(2)} °C là ${(expC * 1.8 + 32).toFixed(2)} °F)`, / độ F$/.test(labF) && Math.abs(parseInt(labF, 10) - (expC * 1.8 + 32)) <= .56, labF);
   await click(page, '#unitBtn');
-  ok(`${name}: không hiện nhãn mẫu, có dòng cập nhật`, await page.evaluate("document.getElementById('tag').hidden") && /^Cập nhật lúc \d\d:\d\d \d\d\/\d\d$/.test(await T(page, 'upd')), await T(page, 'upd'));
+  ok(`${name}: có dòng cập nhật`, /^Cập nhật lúc \d\d:\d\d \d\d\/\d\d$/.test(await T(page, 'upd')), await T(page, 'upd'));
   return j;
 }
 
 const page = await openPage('about:blank', { width: 1280, height: 800 });
 try {
   await page.send('Page.addScriptToEvaluateOnNewDocument', { source: LOG });
-  await page.send('Page.navigate', { url: BASE + '?demo=1' }); // mở ở chế độ mẫu để không tự gọi Đà Nẵng
-  await waitFor(page, "document.readyState === 'complete' && window.pixelWeather");
-  ok('mở ở chế độ mẫu: chưa gửi gì ra ngoài', (await page.evaluate('__log.length')) === 0);
+  await page.send('Page.navigate', { url: BASE });
+  await waitFor(page, "document.readyState === 'complete' && window.pixelWeather && !pixelWeather.state.busy");
+  ok('mới mở: lời gọi Đà Nẵng bị giữ lại, chưa gửi gì ra ngoài', await page.evaluate('__held.length === 1 && __log.length === 0'));
 
   // London qua ô tìm thành phố
   await click(page, '#cityBtn');
@@ -84,7 +85,7 @@ try {
   console.log('      kết quả đầu:', JSON.stringify({ name: r0.name, latitude: r0.latitude, longitude: r0.longitude, country: r0.country, admin1: r0.admin1, timezone: r0.timezone }));
   ok('tìm "London": kết quả đầu là London, Anh', r0.timezone === 'Europe/London' && r0.country_code === 'GB', JSON.stringify(r0));
   await click(page, '#sug button');
-  await waitFor(page, "!pixelWeather.state.busy && pixelWeather.state.data && !pixelWeather.state.demo");
+  await waitFor(page, "!pixelWeather.state.busy && pixelWeather.state.data");
   ok('London: không báo lỗi', await page.evaluate("document.getElementById('msg').hidden"), await T(page, 'msgT'));
   await check(page, 'London', 'Europe/London', 'GMT+0', Math.round(r0.latitude * 100) / 100, Math.round(r0.longitude * 100) / 100);
   await page.evaluate('new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))');

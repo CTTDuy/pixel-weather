@@ -12,7 +12,7 @@ Cả app là một file `index.html`, không thư viện, không font hay ảnh 
 
 ![Ban đêm: cùng khung cảnh, có trăng sao và cửa sổ các toà nhà sáng đèn](docs/ban-dem.png)
 
-Hai ảnh chụp ở chế độ mẫu, số liệu trong ảnh là bịa.
+Số liệu trong hai ảnh là số đặt ra để chụp, không phải dự báo thật. Trong app chỉ có dự báo thật.
 
 ## English
 
@@ -21,7 +21,7 @@ A weather page drawn in pixel art. Drag sideways to move through the 24 hours of
 - The whole app is one `index.html`, with no libraries and no outside images or fonts. Forecasts come from [Open-Meteo](https://open-meteo.com/).
 - It never asks for your location. You pick a city.
 - `server/` is an optional small Node API with caching and a rate limit. Run `npm test` for its 23 tests. They need Node 20 or later and make no real network calls.
-- `kiem/thu.mjs` checks the page itself in Chrome: 121 checks with a fake server, covering dragging, city search, lost network and old saved data. You need Chrome or Chromium on macOS or Linux; there is nothing to install. `kiem/doi-ngay.mjs` adds 86 checks for the day change, the week panel, the snow and the Back button. From the repo folder:
+- `kiem/thu.mjs` checks the page itself in Chrome: 124 checks with a fake server, covering dragging, city search, lost network and old saved data. You need Chrome or Chromium on macOS or Linux; there is nothing to install. `kiem/doi-ngay.mjs` adds 90 checks for the day change, the week panel, the snow and the Back button. From the repo folder:
 
   ```bash
   python3 -m http.server 8460 --bind 127.0.0.1   # leave this running
@@ -31,14 +31,14 @@ A weather page drawn in pixel art. Drag sideways to move through the 24 hours of
 
   If Chrome is somewhere unusual, point to it: `CHROME=/path/to/chrome node kiem/thu.mjs`.
 
-To try it, open `index.html`, or add `?demo=1` to the address for sample data without a network. The screenshots above use that sample data.
+To try it, open `index.html`. The numbers in the screenshots above were made up for the pictures; the app itself only shows real forecasts.
 
 ## Cách mở
 
 - Bấm đúp `index.html` để mở bằng trình duyệt. Xong.
 - Hoặc chạy máy chủ tạm rồi vào http://127.0.0.1:8460/ :
   `python3 -m http.server 8460 --bind 127.0.0.1 --directory pixel-weather`
-- Xem thử không cần mạng: thêm `?demo=1` vào cuối địa chỉ, hoặc bấm nút **Mẫu**.
+- Cần có mạng ở lần mở đầu tiên để lấy dự báo.
 
 ## Cách dùng
 
@@ -54,7 +54,7 @@ To try it, open `index.html`, or add `?demo=1` to the address for sample data wi
 
 ## Địa danh
 
-Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền: Tháp Rùa, Cầu Rồng, Landmark 81, chùa Thiên Mụ, Tháp Tokyo, Big Ben, Tượng Nữ thần Tự do, Tháp Eiffel, Nhà hát Opera Sydney, Marina Bay Sands, Kim tự tháp Giza. Khung cảnh quanh đó cũng đổi theo: núi Phú Sĩ và hoa anh đào ở Tokyo, phố và cột đèn ở London, đồi cát ở Giza, liễu rủ ở Hà Nội. Đêm thì sáng đèn. Hình tự vẽ bằng lệnh, đã giản lược; hoa anh đào nở quanh năm, không theo mùa thật. Xem thử: `?demo=1&lm=tokyo`.
+Thành phố nào gần một địa danh sau đây (khoảng 40 km) thì tranh vẽ địa danh đó thay cho thuyền: Tháp Rùa, Cầu Rồng, Landmark 81, chùa Thiên Mụ, Tháp Tokyo, Big Ben, Tượng Nữ thần Tự do, Tháp Eiffel, Nhà hát Opera Sydney, Marina Bay Sands, Kim tự tháp Giza. Khung cảnh quanh đó cũng đổi theo: núi Phú Sĩ và hoa anh đào ở Tokyo, phố và cột đèn ở London, đồi cát ở Giza, liễu rủ ở Hà Nội. Đêm thì sáng đèn. Hình tự vẽ bằng lệnh, đã giản lược; hoa anh đào nở quanh năm, không theo mùa thật. Xem thử một địa danh khi đang ở thành phố khác: thêm `?lm=tokyo` vào cuối địa chỉ.
 
 ## Cài lên điện thoại
 
@@ -75,7 +75,7 @@ Chỉ hai thứ, và chỉ tới Open-Meteo:
 
 App không dùng định vị của trình duyệt, không có theo dõi, không cookie, không tải font hay ảnh. Trong file có khai báo CSP chỉ cho phép nối tới `api.open-meteo.com` và `geocoding-api.open-meteo.com`, nên trình duyệt sẽ chặn mọi kết nối khác.
 
-Lựa chọn và dự báo lần gần nhất được lưu ở localStorage của trình duyệt (ngay trên máy) để mở lại cho nhanh; app luôn ghi "Cập nhật lúc ...". Ở chế độ **Mẫu** app không gọi mạng và luôn hiện nhãn **DỮ LIỆU MẪU**, tên nơi là "Vịnh Mẫu" (số liệu bịa, mỗi ngày một kiểu thời tiết). Khi mạng hỏng app báo lỗi bằng chữ và mời chuyển sang dữ liệu mẫu, không tự chuyển; nếu chưa có số liệu nào thì tranh mờ đi và ô nhiệt độ để trống, để không ai tưởng đó là thời tiết thật.
+Lựa chọn và dự báo lần gần nhất được lưu ở localStorage của trình duyệt (ngay trên máy) để mở lại cho nhanh; app luôn ghi "Cập nhật lúc ...". Khi mạng hỏng app báo lỗi bằng chữ, có nút **Thử lại**, và vẫn hiện bản đã lưu nếu có. Nếu chưa có số liệu nào thì tranh mờ đi và ô nhiệt độ để trống, để không ai tưởng đó là thời tiết thật.
 
 ## Dữ liệu và giấy phép
 
@@ -85,7 +85,7 @@ Lựa chọn và dự báo lần gần nhất được lưu ở localStorage c�
 
 ## Cỡ file
 
-`index.html`: 103.582 byte (khoảng 101 KB; nén gzip còn khoảng 37 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
+`index.html`: 98.978 byte (khoảng 97 KB; nén gzip còn khoảng 37 KB). Mã để nguyên cho dễ đọc, chưa nén gọn.
 
 ## Tranh được vẽ thế nào
 
@@ -132,11 +132,12 @@ node kiem/doi-ngay.mjs
 
 Chrome nằm chỗ khác thì chỉ đường: `CHROME=/đường/dẫn/tới/chrome node kiem/thu.mjs`. Bài thử mở Chrome không cửa sổ với hồ sơ tạm, không đụng tới Chrome bạn đang dùng.
 
-- `node kiem/thu.mjs`: 121 bài thử tự động, **không gọi mạng thật** (dùng máy chủ giả và chặn Open-Meteo ở tầng mạng).
-- `node kiem/doi-ngay.mjs`: 86 bài thử cho phần đổi ngày, bảng tuần, ô chi tiết, màu bảng, tuyết và nút quay lại; in luôn số khung hình đo được. **Không gọi mạng thật.**
-- `node kiem/chup.mjs`: chụp lại 25 ảnh trong `shots/` và hai ảnh trong `docs/`, **không gọi mạng thật**: 16 ảnh tranh ở chế độ mẫu (06:00, 12:00, 17:30, 22:00, mưa, dông, sương mù, tuyết; hai cỡ màn) và 9 ảnh giao diện (bảng tuần, bảng chọn thành phố, báo lỗi mạng, tiếng Anh). Đồng hồ trong trang được đóng băng nên chụp lại lúc nào cũng ra đúng ảnh cũ.
+- `node kiem/thu.mjs`: 124 bài thử tự động, **không gọi mạng thật** (dùng máy chủ giả và chặn Open-Meteo ở tầng mạng).
+- `node kiem/doi-ngay.mjs`: 90 bài thử cho phần đổi ngày, bảng tuần, ô chi tiết, màu bảng, tuyết và nút quay lại; in luôn số khung hình đo được. **Không gọi mạng thật.**
+- `node kiem/chup.mjs`: chụp lại 30 ảnh trong `shots/` và hai ảnh trong `docs/`, **không gọi mạng thật**: 16 ảnh tranh (06:00, 12:00, 17:30, 22:00, mưa, dông, sương mù, tuyết; hai cỡ màn), 9 ảnh giao diện (bảng tuần, bảng chọn thành phố, báo lỗi mạng, tiếng Anh) và 5 ảnh cỡ 440x956 (đêm và bốn địa danh). Đồng hồ trong trang được đóng băng nên chụp lại lúc nào cũng ra đúng ảnh cũ.
 - `node kiem/that.mjs`: thử với dữ liệu thật, **có gọi mạng** đúng ba lần (tìm "London", dự báo London, dự báo Tokyo). Chỉ chạy khi cần.
-- Tham số để ép trạng thái khi thử: `?demo=1&d=<ngày 0-9>&h=<giờ, ví dụ 17.5>&tick=<số khung, tranh đứng yên>&lang=en&u=f`.
+- `kiem/so-lieu.mjs`: số liệu giả cho các bài thử và ảnh chụp, đúng khuôn câu trả lời của Open-Meteo. Trang không nạp và không biết tới file này.
+- Tham số để ép trạng thái khi thử (số liệu vẫn là dự báo thật): `?d=<ngày 0-9>&h=<giờ, ví dụ 17.5>&tick=<số khung, tranh đứng yên>&lang=en&u=f`.
 
 ## Điều chưa làm
 

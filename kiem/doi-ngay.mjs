@@ -1,7 +1,8 @@
-// Bài thử cho phần đổi ngày mượt, bảng tuần, ô chi tiết, màu bảng và tuyết phủ. Chỉ dùng dữ liệu mẫu hoặc máy chủ giả, KHÔNG gọi mạng thật.
+// Bài thử cho phần đổi ngày mượt, bảng tuần, ô chi tiết, màu bảng và tuyết phủ. Chỉ dùng số liệu giả trong so-lieu.mjs hoặc máy chủ giả, KHÔNG gọi mạng thật.
 // Chạy: node kiem/doi-ngay.mjs        (cần máy chủ tạm ở cổng 8460, xem README)
 import { setTimeout as sleep } from 'node:timers/promises';
 import { openPage } from './chrome.mjs';
+import { SO_LIEU } from './so-lieu.mjs';
 const BASE = process.env.PW_URL || 'http://127.0.0.1:8460/index.html';
 
 let pass = 0, fail = 0;
@@ -15,7 +16,8 @@ async function open(q, { w = 390, h = 844, media, pre = '' } = {}) {
   await page.send('Network.enable');
   await page.send('Network.setBlockedURLs', { urls: ['*open-meteo.com*'] });
   if (media) await page.send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: media }] });
-  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.getItem('pixel-weather:v1') || localStorage.setItem('pixel-weather:v1', '{"hint":1}'); } catch (e) {}
+  await page.send('Page.addScriptToEvaluateOnNewDocument', { source: SO_LIEU + `\n__doiNgay(); window.fetch = async u => window.__duBao(String(u));
+    try { localStorage.getItem('pixel-weather:v1') || localStorage.setItem('pixel-weather:v1', '{"hint":1}'); } catch (e) {}
     window.pix = () => { const c = document.getElementById('scene'); return new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer); };
     window.day = n => document.querySelector('#days .d:nth-child(' + n + ')').click();
     window.diff = (a, b) => { let n = 0; for (let i = 0; i < a.length; i++) n += a[i] !== b[i]; return n; };` + pre });
@@ -30,7 +32,7 @@ const SUM = "pixelWeather.state.m + '|' + document.getElementById('desc').textCo
 
 // ================= A. Đổi ngày: tranh tan dần, số lăn =================
 {
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   // chạy từng nấc bằng tay để kiểm từng điểm ảnh
   const r = await page.evaluate(`(() => {
     const a = pix(); day(6); const pw = pixelWeather, at = p => { pw.fadeTo(p); return pix(); }, z = at(0), m = at(.5), e = at(1); let la = 0; for (let i = 0; i < m.length; i++) la += m[i] !== a[i] && m[i] !== e[i];
@@ -45,7 +47,7 @@ const SUM = "pixelWeather.state.m + '|' + document.getElementById('desc').textCo
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   eq('A6 chữ và nhãn đọc màn hình đổi ngay, không chờ tan xong', await page.evaluate(`day(6); ${SUM}`), 5 * 1440 + 840 + '|Tuyết rơi dày|1 độ C');
   ok('A7 số nhiệt độ đang lăn', await page.evaluate('pixelWeather.rolling()'));
   const t0 = Date.now(); await wait(page, '!pixelWeather.fading() && !pixelWeather.rolling()'); const ms = Date.now() - t0;
@@ -56,7 +58,7 @@ const SUM = "pixelWeather.state.m + '|' + document.getElementById('desc').textCo
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   const r = await page.evaluate(`(async () => { day(6); await new Promise(r => setTimeout(r, 200)); const mid = pixelWeather.fading(), h = document.getElementById('hr'); h.value = 600; h.dispatchEvent(new Event('input')); return [mid, pixelWeather.fading(), pixelWeather.state.m]; })()`);
   eq('A10 kéo giờ giữa lúc đang tan thì đổi tức thì', r, [true, false, 5 * 1440 + 600]);
   eq('A11 bấm lại đúng ngày đang xem thì không tan', await page.evaluate('day(6); pixelWeather.fading()'), false);
@@ -68,14 +70,14 @@ const SUM = "pixelWeather.state.m + '|' + document.getElementById('desc').textCo
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14', { media: 'reduce' });
+  const page = await open('?d=0&h=14', { media: 'reduce' });
   eq('A14 máy bật giảm chuyển động: đổi ngay, không tan, không lăn', await page.evaluate('day(6); [pixelWeather.fading(), pixelWeather.rolling(), document.getElementById("desc").textContent]'), [false, false, 'Tuyết rơi dày']);
   await page.close();
 }
 // đo khung hình lúc chuyển, máy tính không đầu; bản chậm 4 lần để ước lượng điện thoại
 for (const slow of [1, 4]) {
   const cap = process.env.CI ? 400 : slow > 1 ? 100 : 50; // máy chủ GitHub chậm và dùng chung nên nới ra
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   await sleep(500);
   if (slow > 1) await page.send('Emulation.setCPUThrottlingRate', { rate: slow });
   const g = await page.evaluate(`(async () => { const all = []; for (const n of [6, 1, 4]) { await new Promise(r => setTimeout(r, 300)); await new Promise(requestAnimationFrame); day(n); let last = performance.now(), f = 0, max = 0; const t0 = last; while (pixelWeather.fading()) { await new Promise(requestAnimationFrame); const t = performance.now(); f++; max = Math.max(max, t - last); last = t; } all.push({khung: f, giay: +((last - t0) / 1000).toFixed(2), hoLonNhat_ms: Math.round(max)}); } return all; })()`);
@@ -101,7 +103,7 @@ async function swipe(page, x0, y0, x1, y1) { // ngón tay thật của Chrome, k
 }
 const press = async (page, key, code) => { for (const type of ['keyDown', 'keyUp']) await page.send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: code, nativeVirtualKeyCode: code }); await sleep(30); };
 for (const [w, h, n] of [[390, 844, 7], [1280, 800, 10]]) {
-  const page = await open('?demo=1&d=0&h=14', { w, h }), at = `${w}x${h}`;
+  const page = await open('?d=0&h=14', { w, h }), at = `${w}x${h}`;
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   const m0 = await page.evaluate('pixelWeather.state.m');
   await swipe(page, w / 2, h * .5, w / 2 + 15, h * .2);
@@ -127,7 +129,7 @@ for (const [w, h, n] of [[390, 844, 7], [1280, 800, 10]]) {
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true });
   await swipe(page, 200, 400, 200, 385);
   eq('B10 vuốt lên quá ngắn thì bảng trở về chỗ cũ', await still(page), 0);
@@ -138,7 +140,7 @@ for (const [w, h, n] of [[390, 844, 7], [1280, 800, 10]]) {
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14'), who = () => page.evaluate("document.activeElement.id || document.activeElement.className + ([...document.querySelectorAll('.w')].indexOf(document.activeElement))");
+  const page = await open('?d=0&h=14'), who = () => page.evaluate("document.activeElement.id || document.activeElement.className + ([...document.querySelectorAll('.w')].indexOf(document.activeElement))");
   await press(page, 'ArrowUp', 38);
   eq('B12 phím mũi tên lên: bảng mở, con trỏ vào ngày đang chọn', [await still(page), await who()], [1, 'w0']);
   await press(page, 'ArrowDown', 40); await press(page, 'ArrowDown', 40);
@@ -159,14 +161,14 @@ for (const [w, h, n] of [[390, 844, 7], [1280, 800, 10]]) {
   await page.close();
 }
 { // chuyển sang app khác đúng lúc đang trượt và đang tan: phải xong ngay, không kẹt giữa chừng
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   const r = await page.evaluate(`(async () => { document.getElementById('wkBtn').click(); day(6); await new Promise(r => setTimeout(r, 120)); const a = [pixelWeather.sheet() > 0 && pixelWeather.sheet() < 1, pixelWeather.fading()];
     Object.defineProperty(document, 'hidden', {get: () => true, configurable: true}); document.dispatchEvent(new Event('visibilitychange')); return [...a, pixelWeather.sheet(), pixelWeather.fading(), pixelWeather.rolling()]; })()`);
   eq('B20 trang bị ẩn giữa lúc chuyển: làm nốt ngay', r, [true, true, 1, false, false]);
   await page.close();
 }
 {
-  const page = await open('?demo=1&d=0&h=14', { media: 'reduce' });
+  const page = await open('?d=0&h=14', { media: 'reduce' });
   await press(page, 'ArrowUp', 38);
   eq('B21 giảm chuyển động: phím mũi tên lên vẫn đưa con trỏ vào ngày đang chọn', await page.evaluate("[...document.querySelectorAll('.w')].indexOf(document.activeElement)"), 0);
   await press(page, 'Escape', 27);
@@ -175,39 +177,46 @@ for (const [w, h, n] of [[390, 844, 7], [1280, 800, 10]]) {
 }
 
 { // từng có lỗi lúc được lúc không: khung đầu tiên bảng bị ẩn lại nên con trỏ rơi mất. Dựng đúng tình huống đó: khung vẽ mang giờ cũ hơn lúc bấm.
-  const page = await open('?demo=1&d=0&h=14', { pre: 'const raf0 = requestAnimationFrame; window.requestAnimationFrame = f => raf0(t => f(t - 30));' });
+  const page = await open('?d=0&h=14', { pre: 'const raf0 = requestAnimationFrame; window.requestAnimationFrame = f => raf0(t => f(t - 30));' });
   await press(page, 'ArrowUp', 38); await still(page);
   eq('B23 con trỏ bàn phím không rơi mất ở khung đầu tiên', await page.evaluate("document.activeElement.className"), 'w');
   await page.close();
 }
 
 { // lăn chuột hoặc vuốt hai ngón trên bàn di
-  const page = await open('?demo=1&d=0&h=14', { w: 1280, h: 800 }), roll = async (deltaX, deltaY) => { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 150, deltaX, deltaY }); await sleep(100); return still(page); };
+  const page = await open('?d=0&h=14', { w: 1280, h: 800 }), roll = async (deltaX, deltaY) => { await page.send('Input.dispatchMouseEvent', { type: 'mouseWheel', x: 640, y: 150, deltaX, deltaY }); await sleep(100); return still(page); };
   const down = await roll(0, 60), up = await roll(0, -60), m = await page.evaluate('pixelWeather.state.m'); await roll(160, 0);
   eq('B24 lăn xuống mở bảng, lăn lên đóng, lăn ngang vẫn đổi giờ', [down, up, await page.evaluate('pixelWeather.state.m') - m, await P(page)], [1, 0, 180, 0]);
   await page.close();
 }
 {
-  const page = await open('', { pre: "window.fetch = () => Promise.reject(new TypeError('x'));" });
-  await page.evaluate("document.getElementById('demoBtn').click(); document.getElementById('wkBtn').click()"); await still(page);
+  const page = await open('');
+  await page.evaluate("document.getElementById('wkBtn').click()"); await still(page); await page.evaluate("window.fetch = () => Promise.reject(new TypeError('x')); 0");
   await page.evaluate("document.querySelector('#pre button').click()"); await wait(page, 'pixelWeather.state.err');
   eq('B25 chọn thành phố chưa có số liệu khi bảng đang mở: bảng đóng, nhãn nút đúng', await page.evaluate("(b => [pixelWeather.sheet(), b.getAttribute('aria-expanded'), b.getAttribute('aria-label')])(document.getElementById('wkBtn'))"), [0, 'false', 'Mở bảng tuần và chi tiết']);
   await page.close();
 }
 
 for (const q of ['', '&lang=en&u=f']) {
-  const page = await open('?demo=1&d=0&h=14&tick=0' + q);
+  const page = await open('?d=0&h=14&tick=0' + q);
   const before = await hiddenUpd(page); await page.evaluate("document.getElementById('wkBtn').click()");
   const peek = []; for (let n = 0; n < 7; n++) peek.push(await page.evaluate(`(document.querySelectorAll('.w')[${n}].click(), Math.round(innerHeight - document.querySelectorAll('#dt div')[2].getBoundingClientRect().top))`));
   ok(`B26 390x844${q} bảng vừa mở đã ló hàng ô thứ hai ít nhất 20 điểm`, peek.every(v => v >= 20 && v < 90), peek);
   const during = await hiddenUpd(page); await page.evaluate("document.getElementById('wkBtn').click()");
-  eq(`B27 390x844${q} dòng "số liệu bịa" chỉ ẩn khi bảng mở, nhãn vàng vẫn còn`, [before, during, await hiddenUpd(page), await page.evaluate("document.getElementById('tag').hidden")], [false, true, false, false]);
+  eq(`B27 390x844${q} giờ cập nhật luôn hiện, kể cả khi bảng mở`, [before, during, await hiddenUpd(page), /^(Cập nhật lúc|Updated) .*\d\d:\d\d/.test(await TXT(page, 'upd'))], [false, false, false, true]);
+  await page.close();
+}
+
+for (const w of [360, 375, 390, 440]) { // tiếng Anh, thứ dài nhất, múi giờ lẻ: vẫn một dòng và không chạm nút
+  const page = await open('?d=0&h=14&tick=0&lang=en&u=f', { w });
+  const r = await page.evaluate("(() => { const e = document.getElementById('when'), g = document.createRange(), t = e.textContent; e.textContent = t.replace('GMT+7', 'GMT+5:30'); g.selectNodeContents(e); const a = g.getBoundingClientRect(), b = document.getElementById('tools').getBoundingClientRect(); return [t, g.getClientRects().length, Math.round(b.left - a.right)]; })()");
+  ok(`B28 ${w}x844 dòng ngày giờ nằm gọn một dòng, không chạm nút`, r[0].startsWith('Wednesday') && r[1] === 1 && r[2] >= (w < 375 ? 1 : 4), r);
   await page.close();
 }
 
 // ================= C. Ô chi tiết =================
 {
-  const page = await open('?demo=1&d=2&h=14&tick=0');
+  const page = await open('?d=2&h=14&tick=0');
   await page.evaluate("document.getElementById('wkBtn').click()");
   const cells = () => page.evaluate("[...document.querySelectorAll('#dt dd')].map(e => e.previousSibling.textContent + '|' + [...e.children].map(c => c.textContent).join('|'))");
   eq('C1 tiếng Việt, °C', [await TXT(page, 'dtT'), ...await cells()], ['Thứ Sáu lúc 14:00', 'Mưa|88%|4,2 mm trong giờ này', 'Gió|26 km/h|Gió vừa', 'Cảm giác như|30°|Nhiệt độ thật 27°', 'Độ ẩm|92%|Rất ẩm', 'UV|2|Thấp', 'Mặt trời mọc|05:42|Lặn 17:48']);
@@ -246,7 +255,7 @@ for (const q of ['', '&lang=en&u=f']) {
 
 // ================= D. Màu bảng =================
 {
-  const page = await open('?demo=1&d=0&h=12&tick=0', { media: 'reduce' });
+  const page = await open('?d=0&h=12&tick=0', { media: 'reduce' });
   await page.evaluate("document.getElementById('wkBtn').click()");
   const r = await page.evaluate(`(() => { const L = pixelWeather.lum, rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number), ct = (a, b) => { a = L(a) + .05; b = L(b) + .05; return a > b ? a / b : b / a; }, wk = document.getElementById('wk'), hr = document.getElementById('hr'), seen = {}; let low = 99, bar = 99;
     for (let d = 0; d < 7; d++) for (let h = 0; h < 24; h++) { document.querySelectorAll('.w')[d].click(); hr.value = h * 60; hr.dispatchEvent(new Event('input'));
@@ -261,7 +270,7 @@ for (const q of ['', '&lang=en&u=f']) {
 }
 
 { // đo màu thật trên ảnh chụp: từng có lúc trang tính đúng màu mà màn hình vẫn giữ màu cũ
-  const page = await open('?demo=1&d=0&h=14');
+  const page = await open('?d=0&h=14');
   await page.evaluate("document.getElementById('wkBtn').click()"); await still(page);
   const got = [], want = [];
   for (const n of [2, 5, 0]) {
@@ -277,7 +286,7 @@ for (const q of ['', '&lang=en&u=f']) {
 
 // ================= E. Tuyết phủ =================
 {
-  const page = await open('?demo=1&d=5&h=14&tick=0');
+  const page = await open('?d=5&h=14&tick=0');
   const r = await page.evaluate(`(() => { const pw = pixelWeather, W = 195, H = 422, out = {}; const s = pw.scene();
     for (const lm of ['', 'tokyo', 'london', 'paris', 'cairo']) { const n = cov => { const b = new Uint32Array(W * H); pw.render(b, W, H, {...s, lm, cov}); let k = 0; for (let y = 130; y < 250; y++) for (let x = 0; x < W; x++) { const v = b[y * W + x]; if ((v & 255) > 200 && (v >> 8 & 255) > 208 && (v >> 16 & 255) > 214) k++; } return k; }; out[lm || 'dao'] = [n(0), n(1)]; }
     return {cov: s.cov, out, sunny: (pw.state.m = 840, pw.scene().cov)}; })()`);
@@ -289,7 +298,7 @@ for (const q of ['', '&lang=en&u=f']) {
 
 // ================= G. Nút quay lại của điện thoại và trình duyệt =================
 {
-  const page = await open('?demo=1&d=0&h=14'), st = () => page.evaluate("[!document.getElementById('pk').hidden, document.getElementById('wkBtn').getAttribute('aria-expanded') === 'true', history.state?.pw || 0]");
+  const page = await open('?d=0&h=14'), st = () => page.evaluate("[!document.getElementById('pk').hidden, document.getElementById('wkBtn').getAttribute('aria-expanded') === 'true', history.state?.pw || 0]");
   const go = async js => { await page.evaluate(js); await sleep(250); return st(); }, tap = id => go(`document.getElementById('${id}').click()`), back = () => go('history.back()');
   const len = await page.evaluate('history.length');
   eq('Q1 mở bảng tuần rồi quay lại: bảng đóng, vẫn ở trong app', [await tap('wkBtn'), await back()], [[false, true, 1], [false, false, 0]]);
@@ -298,10 +307,10 @@ for (const q of ['', '&lang=en&u=f']) {
   eq('Q4 đóng bằng nút thì không để lại bước thừa', [await tap('wkBtn'), await tap('wkBtn')], [[false, true, 1], [false, false, 0]]);
   eq('Q5 đóng rồi mở lại ngay lập tức vẫn đúng', [await go("for (let i = 0; i < 5; i++) document.getElementById('wkBtn').click()"), await go("document.getElementById('wkBtn').click(); setTimeout(() => document.getElementById('wkBtn').click())"), await back()], [[false, true, 1], [false, true, 1], [false, false, 0]]);
   eq('Q6 bấm tới (forward) không mở ra bảng ma', await go('history.forward()'), [false, false, 0]);
-  await tap('wkBtn'); eq('Q7 đổi sang dữ liệu khác làm bảng tự đóng thì lịch sử cũng về đúng', (s => [s[1] ? 1 : 0, s[2]])(await tap('demoBtn')).reduce((a, b) => a === b), true);
+  await tap('wkBtn'); eq('Q7 đổi sang thành phố chưa có số liệu làm bảng tự đóng thì lịch sử cũng về đúng', await go("window.fetch = () => Promise.reject(new TypeError('x')); document.querySelector('#pre button').click()"), [false, false, 0]);
   eq('Q8 mở đóng nhiều lần, lịch sử chỉ dài thêm nhiều nhất hai bước', await page.evaluate('history.length') - len <= 2, true);
   await page.close();
-  const p2 = await open('?demo=1&d=0&h=14');
+  const p2 = await open('?d=0&h=14');
   await p2.evaluate("document.getElementById('wkBtn').click()"); await sleep(300);
   await p2.send('Page.reload'); await sleep(300); await wait(p2, "document.readyState === 'complete' && window.pixelWeather && !pixelWeather.state.busy"); await sleep(300);
   eq('Q9 tải lại trang lúc bảng đang mở: bảng đóng, không còn bước thừa', await p2.evaluate("[history.state?.pw || 0, document.getElementById('wk').hidden]"), [0, true]);
